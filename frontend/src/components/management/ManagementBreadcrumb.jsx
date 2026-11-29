@@ -103,7 +103,8 @@ const ManagementBreadcrumb = () => {
         gap: '8px',
         fontSize: '12px',
         color: 'var(--mgmt-text-muted, #64748B)',
-        marginBottom: '16px'
+        marginTop: 0,
+        marginBottom: '12px'
       }}
     >
       {/* Home link */}

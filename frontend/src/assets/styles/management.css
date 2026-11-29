@@ -584,8 +584,14 @@ body[data-mgmt-theme="brand-warm"] {
 }
 
 .mgmt-content {
-  padding: 32px;
+  padding: 14px 32px 32px 32px;
   flex: 1;
+}
+
+.mgmt-breadcrumb-nav {
+  margin-top: 0 !important;
+  margin-bottom: 12px !important;
+  padding: 0 !important;
 }
 
 /* --------------------------------------------------------------------------
