@@ -2092,6 +2092,312 @@
   }
 }
 
+/* ==========================================================================
+   PRODUCT DETAIL PAGE LUXURY STYLING (TRANG CHI TIẾT SẢN PHẨM QUÀ BIẾU)
+   ========================================================================== */
+.solix-pdetail-card {
+  background: #FFFFFF;
+  border: 1.5px solid #F3DCB7;
+  border-radius: 24px;
+  padding: 36px 40px;
+  box-shadow: 0 10px 40px rgba(115, 19, 40, 0.06);
+  margin-bottom: 36px;
+}
+@media (max-width: 768px) {
+  .solix-pdetail-card {
+    padding: 20px 18px;
+    border-radius: 20px;
+  }
+}
+
+.solix-pdetail-grid {
+  display: grid;
+  grid-template-columns: 460px 1fr;
+  gap: 40px;
+  align-items: flex-start;
+}
+@media (max-width: 1024px) {
+  .solix-pdetail-grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+}
+
+.solix-pdetail-media {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.solix-pdetail-img-box {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #FFF9ED;
+  border: 1.5px solid #F3DCB7;
+  box-shadow: 0 8px 24px rgba(115, 19, 40, 0.08);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.solix-pdetail-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+.solix-pdetail-img-box:hover .solix-pdetail-img {
+  transform: scale(1.04);
+}
+
+.solix-pdetail-badge-corner {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  background: linear-gradient(135deg, #731328 0%, #8C1A33 100%);
+  color: #FDEFD6;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  padding: 5px 12px;
+  border-radius: 20px;
+  box-shadow: 0 3px 10px rgba(115, 19, 40, 0.35);
+  border: 1px solid #A82440;
+}
+
+.solix-pdetail-thumbs {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+.solix-pdetail-thumb-btn {
+  width: 68px;
+  height: 68px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 2px solid #E8D2B4;
+  background: #FFFDF9;
+  cursor: pointer;
+  padding: 0;
+  flex-shrink: 0;
+  transition: all 0.2s ease;
+}
+.solix-pdetail-thumb-btn:hover,
+.solix-pdetail-thumb-btn.active {
+  border-color: #731328;
+  box-shadow: 0 2px 8px rgba(115, 19, 40, 0.2);
+  transform: translateY(-2px);
+}
+.solix-pdetail-thumb-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.solix-pdetail-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.solix-pdetail-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.solix-pdetail-cat-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 20px;
+  background: #FDEFD6;
+  color: #731328;
+  font-size: 11.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border: 1px solid #E8D2B4;
+}
+
+.solix-pdetail-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #D97706;
+}
+
+.solix-pdetail-title {
+  font-size: 28px;
+  font-weight: 900;
+  color: #731328;
+  font-family: var(--font-display, inherit);
+  line-height: 1.25;
+  margin-top: 0;
+  margin-bottom: 16px;
+}
+@media (max-width: 768px) {
+  .solix-pdetail-title {
+    font-size: 22px;
+  }
+}
+
+.solix-pdetail-price-box {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  background: #FFF9ED;
+  border: 1.5px solid #F3DCB7;
+  border-radius: 16px;
+  padding: 14px 20px;
+  margin-bottom: 20px;
+}
+
+.solix-pdetail-price-current {
+  font-size: 30px;
+  font-weight: 900;
+  color: #731328;
+  font-family: var(--font-display, inherit);
+}
+
+.solix-pdetail-price-old {
+  font-size: 16px;
+  color: #A07881;
+  text-decoration: line-through;
+  font-weight: 600;
+}
+
+.solix-pdetail-save-badge {
+  font-size: 11px;
+  font-weight: 800;
+  color: #15803D;
+  background: #DCFCE7;
+  border: 1px solid #86EFAC;
+  padding: 3px 8px;
+  border-radius: 6px;
+  text-transform: uppercase;
+}
+
+.solix-pdetail-desc {
+  font-size: 14px;
+  color: #4A2028;
+  line-height: 1.65;
+  margin-bottom: 22px;
+}
+
+.solix-variant-chip {
+  padding: 9px 16px;
+  border-radius: 12px;
+  font-size: 12.5px;
+  font-weight: 700;
+  border: 1.5px solid #E8D2B4;
+  background: #FFFFFF;
+  color: #4A2028;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.solix-variant-chip:hover {
+  border-color: #731328;
+  background: #FFF9ED;
+  color: #731328;
+}
+.solix-variant-chip.active {
+  background: #731328;
+  color: #FDEFD6;
+  border-color: #731328;
+  box-shadow: 0 4px 12px rgba(115, 19, 40, 0.25);
+}
+
+.solix-pdetail-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-top: 22px;
+  border-top: 1.5px solid #F3DCB7;
+  margin-bottom: 22px;
+  flex-wrap: wrap;
+}
+
+.solix-btn-buy-now {
+  flex: 1;
+  min-width: 170px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: linear-gradient(135deg, #731328 0%, #8C1A33 100%);
+  color: #FDEFD6;
+  border: 1px solid #A82440;
+  border-radius: 14px;
+  padding: 13px 22px;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  text-decoration: none;
+  box-shadow: 0 4px 14px rgba(115, 19, 40, 0.28);
+  transition: all 0.2s ease;
+}
+.solix-btn-buy-now:hover {
+  background: linear-gradient(135deg, #8C1A33 0%, #A3203E 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(115, 19, 40, 0.38);
+}
+
+.solix-btn-add-cart {
+  flex: 1;
+  min-width: 170px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #FFF9ED;
+  color: #731328;
+  border: 1.5px solid #731328;
+  border-radius: 14px;
+  padding: 13px 22px;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.solix-btn-add-cart:hover {
+  background: #731328;
+  color: #FDEFD6;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(115, 19, 40, 0.2);
+}
+
+.solix-pdetail-guarantees {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  padding: 16px 20px;
+  background: #FFFDF9;
+  border: 1px solid #F3DCB7;
+  border-radius: 16px;
+}
+@media (max-width: 600px) {
+  .solix-pdetail-guarantees {
+    grid-template-columns: 1fr;
+  }
+}
+.solix-guarantee-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #4A2028;
+}
+
 .solix-tab-btn {
   display: inline-flex;
   align-items: center;

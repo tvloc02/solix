@@ -1,6 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, Link } from 'react-router-dom';
-import { Star, Package, ShoppingBag, ShieldCheck, ArrowLeft, Plus, Minus, Gift, CheckCircle2 } from 'lucide-react';
+import { useParams, Link, useNavigate } from 'react-router-dom';
+import { 
+  Star, Package, ShoppingBag, ShieldCheck, ArrowLeft, 
+  Plus, Minus, Gift, CheckCircle2, Truck, Sparkles, 
+  ChevronRight, Heart, Share2, Award, Zap
+} from 'lucide-react';
 import { productApi } from '../../api/product.api';
 import { formatCurrency } from '../../utils/formatCurrency';
 import { useCart } from '../../hooks/useCart';
@@ -8,7 +12,9 @@ import Loading from '../../components/common/Loading';
 
 const ProductDetailPage = () => {
   const { slug } = useParams();
+  const navigate = useNavigate();
   const [product, setProduct] = useState(null);
+  const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const [selectedVariant, setSelectedVariant] = useState('Hộp tiêu chuẩn');
   const [note, setNote] = useState('');
@@ -21,6 +27,7 @@ const ProductDetailPage = () => {
       try {
         const res = await productApi.getBySlug(slug);
         setProduct(res.data);
+        setActiveImageIndex(0);
       } catch (err) {
         console.error(err);
       } finally {
@@ -30,80 +37,204 @@ const ProductDetailPage = () => {
     fetchDetail();
   }, [slug]);
 
-  if (loading) return <Loading text="Đang tải chi tiết set quà tặng..." />;
-  if (!product) return <div className="text-center py-20 text-[#6B4E54]">Không tìm thấy set quà tặng.</div>;
+  if (loading) return <Loading text="Đang tải chi tiết set quà tặng cao cấp..." />;
+  if (!product) {
+    return (
+      <div className="store-container-inner py-20 text-center">
+        <h2 style={{ fontSize: '22px', fontWeight: 900, color: '#731328', marginBottom: '12px', fontFamily: 'var(--font-display)' }}>
+          Không Tìm Thấy Món Quà Tặng Này
+        </h2>
+        <p style={{ color: '#8C5963', marginBottom: '24px' }}>
+          Món quà bạn tìm kiếm có thể đã hết hàng hoặc thay đổi đường dẫn.
+        </p>
+        <Link to="/products" className="solix-btn-primary">
+          <ArrowLeft size={16} /> Quay lại Bộ sưu tập quà Tết
+        </Link>
+      </div>
+    );
+  }
+
+  const images = (product.images && product.images.length > 0)
+    ? product.images
+    : ['https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=700&q=80'];
+
+  const currentImage = images[activeImageIndex] || images[0];
 
   const handleAddToCart = () => {
     addToCart(product, quantity, selectedVariant, note);
     setAddedNotice(true);
-    setTimeout(() => setAddedNotice(false), 2500);
+    setTimeout(() => setAddedNotice(false), 3000);
   };
 
+  const handleBuyNow = () => {
+    addToCart(product, quantity, selectedVariant, note);
+    navigate('/checkout');
+  };
+
+  const packagingOptions = [
+    'Hộp tiêu chuẩn',
+    'Hộp gỗ sơn mài cao cấp',
+    'Kèm thiệp chúc Tết mạ vàng',
+    'Đóng túi quà VIP sang trọng'
+  ];
+
   return (
-    <div className="store-container-inner py-10">
-      <Link to="/products" className="inline-flex items-center gap-2 text-sm font-semibold text-[#731328] hover:underline mb-6">
-        <ArrowLeft className="w-4 h-4" /> Quay lại bộ sưu tập quà tặng
-      </Link>
+    <div className="store-container-inner store-page-spacing">
+      {/* 1. Breadcrumb */}
+      <div className="solix-breadcrumb">
+        <Link to="/">Trang chủ</Link>
+        <ChevronRight size={14} />
+        <Link to="/products">Bộ sưu tập quà tặng</Link>
+        <ChevronRight size={14} />
+        {product.category?.name && (
+          <>
+            <Link to={`/products?category=${product.category?.slug}`}>{product.category.name}</Link>
+            <ChevronRight size={14} />
+          </>
+        )}
+        <span style={{ color: '#731328', fontWeight: 700 }}>{product.name}</span>
+      </div>
 
-      <div className="bg-white border border-[#F3DCB7] rounded-3xl p-6 md:p-10 shadow-lg grid grid-cols-1 md:grid-cols-2 gap-10">
-        {/* Product Image */}
-        <div className="rounded-2xl overflow-hidden bg-[#FDEFD6] border border-[#F3DCB7] aspect-square">
-          <img
-            src={product.images && product.images[0] ? product.images[0] : 'https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=700&q=80'}
-            alt={product.name}
-            className="w-full h-full object-cover"
-          />
-        </div>
+      {/* Nút quay lại */}
+      <div style={{ marginBottom: '18px' }}>
+        <Link
+          to="/products"
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '6px',
+            fontSize: '13px',
+            fontWeight: 700,
+            color: '#731328',
+            textDecoration: 'none',
+            padding: '6px 12px',
+            borderRadius: '10px',
+            background: '#FFF9ED',
+            border: '1px solid #F3DCB7',
+            transition: 'all 0.2s ease'
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.background = '#FDEFD6';
+            e.currentTarget.style.transform = 'translateX(-3px)';
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.background = '#FFF9ED';
+            e.currentTarget.style.transform = 'translateX(0)';
+          }}
+        >
+          <ArrowLeft size={15} /> Quay lại danh sách quà tặng
+        </Link>
+      </div>
 
-        {/* Product Details */}
-        <div className="flex flex-col justify-between">
-          <div>
-            <div className="flex items-center gap-3 text-xs mb-3">
-              <span className="px-3 py-1 rounded-full bg-[#FDEFD6] text-[#731328] font-bold uppercase tracking-wider border border-[#731328]/30">
-                {product.category?.name || 'Quà Tết Thượng Hạng'}
-              </span>
-              <span className="flex items-center gap-1 text-[#731328] font-bold">
-                <Star className="w-4 h-4 fill-current" /> {product.rating} ({product.reviewsCount} đánh giá)
-              </span>
-              <span className="flex items-center gap-1 text-[#6B4E54] font-medium">
-                <Package className="w-4 h-4 text-[#731328]" /> {product.preparationTime || 'Đóng hộp cao cấp'}
+      {/* 2. Main Product Detail Card */}
+      <div className="solix-pdetail-card">
+        <div className="solix-pdetail-grid">
+          {/* ================= CỘT TRÁI: ẢNH SẢN PHẨM & THƯ VIỆN ================= */}
+          <div className="solix-pdetail-media">
+            {/* Ảnh chính tỷ lệ 1:1 hoàn hảo */}
+            <div className="solix-pdetail-img-box">
+              <img
+                src={currentImage}
+                alt={product.name}
+                className="solix-pdetail-img"
+              />
+              <span className="solix-pdetail-badge-corner">
+                Set Quà Tết 2026
               </span>
             </div>
 
-            <h1 className="text-2xl md:text-3xl font-extrabold text-[#731328] mb-4 leading-tight">
+            {/* Dải thumbnail nếu có nhiều ảnh */}
+            {images.length > 1 && (
+              <div className="solix-pdetail-thumbs">
+                {images.map((img, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => setActiveImageIndex(idx)}
+                    className={`solix-pdetail-thumb-btn ${activeImageIndex === idx ? 'active' : ''}`}
+                  >
+                    <img src={img} alt={`Thumb ${idx + 1}`} className="solix-pdetail-thumb-img" />
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {/* 4 Cam kết chất lượng đóng gói ngay dưới ảnh */}
+            <div className="solix-pdetail-guarantees">
+              <div className="solix-guarantee-item">
+                <ShieldCheck size={18} style={{ color: '#731328', flexShrink: 0 }} />
+                <span>100% Chính Hãng Nhập Khẩu</span>
+              </div>
+              <div className="solix-guarantee-item">
+                <Gift size={18} style={{ color: '#731328', flexShrink: 0 }} />
+                <span>Hộp Quà & Thiệp Chúc Mừng</span>
+              </div>
+              <div className="solix-guarantee-item">
+                <Truck size={18} style={{ color: '#731328', flexShrink: 0 }} />
+                <span>Giao Nhanh Toàn Quốc</span>
+              </div>
+              <div className="solix-guarantee-item">
+                <Award size={18} style={{ color: '#731328', flexShrink: 0 }} />
+                <span>Đổi Trả Miễn Phí 48 Giờ</span>
+              </div>
+            </div>
+          </div>
+
+          {/* ================= CỘT PHẢI: THÔNG TIN CHI TIẾT & ĐẶT HÀNG ================= */}
+          <div className="solix-pdetail-info">
+            {/* Meta Row: Danh mục, Đánh giá, Đóng gói */}
+            <div className="solix-pdetail-meta-row">
+              <span className="solix-pdetail-cat-badge">
+                {product.category?.name || 'Quà Tết Thượng Hạng'}
+              </span>
+              <span className="solix-pdetail-rating">
+                <Star size={15} style={{ fill: '#F59E0B', color: '#F59E0B' }} />
+                <span>{product.rating || 4.8} ({product.reviewsCount || 165} đánh giá)</span>
+              </span>
+              <span style={{ fontSize: '12px', color: '#15803D', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                <CheckCircle2 size={14} /> Sẵn sàng đóng gói trao tay
+              </span>
+            </div>
+
+            {/* Tiêu đề sản phẩm */}
+            <h1 className="solix-pdetail-title">
               {product.name}
             </h1>
 
-            <div className="flex items-baseline gap-4 mb-6">
-              <span className="text-3xl font-extrabold text-[#731328]">
+            {/* Khối giá bán nổi bật */}
+            <div className="solix-pdetail-price-box">
+              <span className="solix-pdetail-price-current">
                 {formatCurrency(product.price)}
               </span>
               {product.originalPrice > product.price && (
-                <span className="text-base text-[#8C6D73] line-through font-medium">
-                  {formatCurrency(product.originalPrice)}
-                </span>
+                <>
+                  <span className="solix-pdetail-price-old">
+                    {formatCurrency(product.originalPrice)}
+                  </span>
+                  <span className="solix-pdetail-save-badge">
+                    Tiết kiệm {Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)}%
+                  </span>
+                </>
               )}
             </div>
 
-            <p className="text-sm text-[#4A2028] leading-relaxed mb-6">
-              {product.description}
-            </p>
+            {/* Mô tả set quà */}
+            <div className="solix-pdetail-desc">
+              {product.description || 'Bộ sưu tập giỏ quà tết và hộp quà doanh nghiệp hảo hạng từ Solix Gifts. Kết hợp tinh túy từ các loại hạt dinh dưỡng thượng hạng, rượu vang nhập khẩu cao cấp và yến sào thiên nhiên, trao trọn vẹn lời chúc An Khang Thịnh Vượng.'}
+            </div>
 
-            {/* Variant / Packaging Options */}
-            <div className="mb-6">
-              <label className="text-xs font-bold text-[#731328] uppercase tracking-wider block mb-2">
-                Quy cách đóng gói & Phụ kiện
+            {/* Lựa chọn Quy cách đóng gói (Variant chips) */}
+            <div style={{ marginBottom: '20px' }}>
+              <label style={{ fontSize: '12px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.5px', color: '#731328', display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '8px' }}>
+                <Package size={14} /> Quy Cách Đóng Gói & Phụ Kiện
               </label>
-              <div className="flex flex-wrap gap-2">
-                {['Hộp tiêu chuẩn', 'Hộp sơn mài cao cấp', 'Kèm thiệp chúc Tết', 'Đóng túi quà VIP'].map((opt) => (
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                {packagingOptions.map((opt) => (
                   <button
                     key={opt}
+                    type="button"
                     onClick={() => setSelectedVariant(opt)}
-                    className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold border transition-all ${
-                      selectedVariant === opt
-                        ? 'bg-[#731328] text-[#FDEFD6] border-[#731328] shadow-sm'
-                        : 'bg-white text-[#4A2028] border-[#F3DCB7] hover:border-[#731328]'
-                    }`}
+                    className={`solix-variant-chip ${selectedVariant === opt ? 'active' : ''}`}
                   >
                     {opt}
                   </button>
@@ -111,54 +242,99 @@ const ProductDetailPage = () => {
               </div>
             </div>
 
-            {/* Note / Greetings */}
-            <div className="mb-6">
-              <label className="text-xs font-bold text-[#731328] uppercase tracking-wider block mb-2">
-                Nội dung lời chúc in trên thiệp / Ghi chú doanh nghiệp
+            {/* Lời chúc in trên thiệp / Ghi chú */}
+            <div style={{ marginBottom: '22px' }}>
+              <label style={{ fontSize: '12px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.5px', color: '#731328', display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '8px' }}>
+                <Sparkles size={14} /> Nội Dung Lời Chúc In Trên Thiệp / Ghi Chú Doanh Nghiệp
               </label>
               <input
                 type="text"
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
                 placeholder="VD: Chúc Mừng Năm Mới - Công ty ABC kính tặng, giao trước 17h..."
-                className="w-full bg-[#FFF9ED] border border-[#F3DCB7] rounded-xl px-3.5 py-2.5 text-xs text-[#2A1016] placeholder-[#8C6D73] outline-none focus:border-[#731328]"
+                className="solix-input"
+                style={{ padding: '11px 16px', fontSize: '13px' }}
               />
             </div>
-          </div>
 
-          {/* Quantity & Add button */}
-          <div className="pt-6 border-t border-[#F3DCB7] flex items-center gap-4">
-            <div className="flex items-center bg-[#FFF9ED] border border-[#F3DCB7] rounded-xl p-1">
+            {/* Hàng nút bấm: Số lượng + Thêm vào giỏ + Mua ngay */}
+            <div className="solix-pdetail-actions">
+              {/* Stepper số lượng */}
+              <div className="solix-qty-wrapper">
+                <button
+                  type="button"
+                  onClick={() => setQuantity(Math.max(1, quantity - 1))}
+                  className="solix-qty-btn"
+                  title="Giảm số lượng"
+                >
+                  <Minus size={15} />
+                </button>
+                <span className="solix-qty-value">{quantity}</span>
+                <button
+                  type="button"
+                  onClick={() => setQuantity(quantity + 1)}
+                  className="solix-qty-btn"
+                  title="Tăng số lượng"
+                >
+                  <Plus size={15} />
+                </button>
+              </div>
+
+              {/* Nút Thêm vào giỏ quà */}
               <button
-                onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                className="w-8 h-8 rounded-lg flex items-center justify-center text-[#731328] hover:bg-[#FDEFD6]"
+                type="button"
+                onClick={handleAddToCart}
+                className="solix-btn-add-cart"
               >
-                <Minus className="w-4 h-4" />
+                <ShoppingBag size={18} />
+                <span>Thêm Vào Giỏ Quà</span>
               </button>
-              <span className="w-10 text-center font-bold text-sm text-[#731328]">{quantity}</span>
+
+              {/* Nút Mua ngay (Thanh toán tức thì) */}
               <button
-                onClick={() => setQuantity(quantity + 1)}
-                className="w-8 h-8 rounded-lg flex items-center justify-center text-[#731328] hover:bg-[#FDEFD6]"
+                type="button"
+                onClick={handleBuyNow}
+                className="solix-btn-buy-now"
               >
-                <Plus className="w-4 h-4" />
+                <Zap size={18} />
+                <span>Mua Ngay</span>
               </button>
             </div>
 
-            <button
-              onClick={handleAddToCart}
-              className="flex-1 py-3 px-6 rounded-xl bg-[#731328] hover:bg-[#8C1A33] text-[#FDEFD6] font-bold text-sm flex items-center justify-center gap-2 shadow-md transition-all active:scale-95"
-            >
-              <ShoppingBag className="w-4 h-4" />
-              <span>Thêm vào giỏ quà</span>
-            </button>
+            {/* Thông báo toast khi thêm vào giỏ thành công */}
+            {addedNotice && (
+              <div style={{
+                padding: '14px 18px',
+                borderRadius: '14px',
+                background: '#F0FDF4',
+                border: '1.5px solid #86EFAC',
+                color: '#166534',
+                fontSize: '13px',
+                fontWeight: 700,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                boxShadow: '0 4px 14px rgba(22, 101, 52, 0.12)',
+                animation: 'fadeIn 0.25s ease'
+              }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <CheckCircle2 size={18} color="#16A34A" />
+                  <span>Đã thêm <strong>{quantity} x {product.name}</strong> vào giỏ hàng thành công!</span>
+                </div>
+                <Link
+                  to="/cart"
+                  style={{
+                    color: '#15803D',
+                    textDecoration: 'underline',
+                    fontWeight: 800,
+                    fontSize: '12.5px'
+                  }}
+                >
+                  Xem giỏ hàng →
+                </Link>
+              </div>
+            )}
           </div>
-
-          {addedNotice && (
-            <div className="mt-4 p-3 rounded-xl bg-[#FDEFD6] border border-[#731328]/30 text-[#731328] text-xs font-semibold flex items-center gap-2 animate-fadeIn">
-              <CheckCircle2 className="w-4 h-4" />
-              <span>Đã thêm set quà vào giỏ hàng thành công!</span>
-            </div>
-          )}
         </div>
       </div>
     </div>
