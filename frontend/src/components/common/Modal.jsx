@@ -6,7 +6,8 @@ const Modal = ({
   onClose,
   title,
   children,
-  maxWidth = '580px'
+  size,
+  maxWidth
 }) => {
   useEffect(() => {
     if (isOpen) {
@@ -21,12 +22,19 @@ const Modal = ({
 
   if (!isOpen) return null;
 
-  // Convert legacy Tailwind maxWidth classes if passed
-  let widthVal = maxWidth;
-  if (maxWidth === 'max-w-md') widthVal = '460px';
+  // Xử lý kích thước width linh hoạt và mở rộng thoải mái
+  let widthVal = maxWidth || '620px';
+  if (size === 'sm') widthVal = '480px';
+  else if (size === 'md') widthVal = '640px';
+  else if (size === 'lg') widthVal = '900px';
+  else if (size === 'xl') widthVal = '1160px';
+  else if (size === '2xl') widthVal = '1320px';
+  else if (size === 'full') widthVal = '95vw';
+  else if (maxWidth === 'max-w-md') widthVal = '460px';
   else if (maxWidth === 'max-w-lg') widthVal = '580px';
-  else if (maxWidth === 'max-w-xl') widthVal = '680px';
-  else if (maxWidth === 'max-w-2xl') widthVal = '780px';
+  else if (maxWidth === 'max-w-xl') widthVal = '720px';
+  else if (maxWidth === 'max-w-2xl') widthVal = '860px';
+  else if (maxWidth === 'max-w-4xl') widthVal = '1040px';
 
   return (
     <div
@@ -125,6 +133,7 @@ const Modal = ({
 
         {/* Content Body */}
         <div
+          className="modal-content-body"
           style={{
             padding: '24px',
             overflowY: 'auto',

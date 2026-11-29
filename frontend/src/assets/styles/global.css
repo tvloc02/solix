@@ -58,19 +58,19 @@ button {
   font-family: inherit;
 }
 
-/* Custom Scrollbar in #731328 & #FDEFD6 */
-::-webkit-scrollbar {
+/* Custom Scrollbar in #731328 & #FDEFD6 (Chỉ áp dụng cho Trang Bán Hàng) */
+.store-container ::-webkit-scrollbar {
   width: 9px;
   height: 9px;
 }
-::-webkit-scrollbar-track {
+.store-container ::-webkit-scrollbar-track {
   background: #F3DCB7;
 }
-::-webkit-scrollbar-thumb {
+.store-container ::-webkit-scrollbar-thumb {
   background: #731328;
   border-radius: 5px;
 }
-::-webkit-scrollbar-thumb:hover {
+.store-container ::-webkit-scrollbar-thumb:hover {
   background: #8C1A33;
 }
 

@@ -168,6 +168,24 @@ const CategoryManagement = () => {
     setConfigModalOpen(true);
   };
 
+  // Chọn ảnh trực tiếp từ máy tính bằng FileReader
+  const handleLocalImageSelect = (e, field) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 15 * 1024 * 1024) {
+      alert('Kích thước tệp quá lớn! Vui lòng chọn ảnh dưới 15MB.');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      setConfigForm(prev => ({
+        ...prev,
+        [field]: event.target.result
+      }));
+    };
+    reader.readAsDataURL(file);
+  };
+
   const handleSaveConfig = async (e) => {
     e.preventDefault();
     if (!configuringCat) return;
@@ -1233,392 +1251,596 @@ const CategoryManagement = () => {
         </form>
       </Modal>
 
-      {/* 7. MODAL CẤU HÌNH GIAO DIỆN HIỂN THỊ TRANG DANH MỤC */}
+      {/* 7. MODAL CẤU HÌNH GIAO DIỆN HIỂN THỊ TRANG DANH MỤC - RỘNG RÃI & CHỌN ẢNH TỪ MÁY */}
       <Modal
         isOpen={configModalOpen}
         onClose={() => setConfigModalOpen(false)}
         title={`Cấu Hình Bố Cục & Banner: ${configuringCat?.name || 'Danh mục'}`}
-        size="lg"
+        size="xl"
+        maxWidth="1200px"
       >
         <form onSubmit={handleSaveConfig} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
           {/* Header hướng dẫn */}
           <div style={{
-            padding: '12px 16px',
+            padding: '12px 18px',
             background: 'var(--mgmt-accent-subtle, #EFF6FF)',
-            borderRadius: '10px',
+            borderRadius: '12px',
             border: '1px solid var(--mgmt-accent, #2563EB)',
-            fontSize: '12px',
+            fontSize: '12.5px',
             color: 'var(--mgmt-navy, #1E3A8A)',
             display: 'flex',
             alignItems: 'center',
-            gap: '10px'
+            gap: '12px'
           }}>
-            <SlidersHorizontal size={18} style={{ flexShrink: 0 }} />
+            <SlidersHorizontal size={20} style={{ flexShrink: 0, color: 'var(--mgmt-accent, #2563EB)' }} />
             <div>
-              <strong>Tùy biến giao diện hiển thị ngoài trang bán hàng:</strong> Khi khách hàng nhấp vào danh mục này, trang sản phẩm sẽ hiển thị banner và bố cục theo đúng thiết lập bên dưới.
+              <strong>Tùy biến hiển thị cho trang danh mục:</strong> Bạn có thể cấu hình ảnh banner, nội dung quảng bá và sản phẩm nổi bật. Giao diện xem trước bên phải sẽ cập nhật trực tiếp theo từng thay đổi.
             </div>
           </div>
 
-          {/* Chọn Kiểu Bố Cục (Layout Selector) */}
-          <div>
-            <label style={{ display: 'block', fontSize: '12.5px', fontWeight: 800, color: 'var(--mgmt-text-main, #0F172A)', marginBottom: '8px' }}>
-              CHỌN KIỂU BỐ CỤC HIỂN THỊ:
-            </label>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-              {/* Option 1: Split Showcase */}
-              <div
-                onClick={() => setConfigForm({ ...configForm, layoutType: 'split' })}
-                style={{
-                  border: configForm.layoutType === 'split' ? '2px solid var(--mgmt-accent, #2563EB)' : '1px solid var(--mgmt-border, #CBD5E1)',
-                  background: configForm.layoutType === 'split' ? 'var(--mgmt-accent-subtle, #EFF6FF)' : 'var(--mgmt-card-bg, #FFFFFF)',
-                  borderRadius: '12px',
-                  padding: '14px',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'flex-start',
-                  gap: '12px',
-                  transition: 'all 0.15s ease'
-                }}
-              >
-                <div style={{
-                  width: '36px',
-                  height: '36px',
-                  borderRadius: '8px',
-                  background: configForm.layoutType === 'split' ? 'var(--mgmt-accent, #2563EB)' : '#F1F5F9',
-                  color: configForm.layoutType === 'split' ? '#FFFFFF' : '#64748B',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  flexShrink: 0
-                }}>
-                  <Columns size={18} />
-                </div>
-                <div>
-                  <div style={{ fontWeight: 800, fontSize: '13px', color: 'var(--mgmt-text-main, #0F172A)' }}>
-                    Bố Cục Chia Đôi (Split Showcase)
-                  </div>
-                  <div style={{ fontSize: '11px', color: 'var(--mgmt-text-muted, #64748B)', marginTop: '2px' }}>
-                    Nội dung chữ kết hợp Card ảnh sản phẩm nổi bật bên cạnh (như ảnh mẫu 4)
-                  </div>
-                </div>
-              </div>
-
-              {/* Option 2: Full-width Banner */}
-              <div
-                onClick={() => setConfigForm({ ...configForm, layoutType: 'full-banner' })}
-                style={{
-                  border: configForm.layoutType === 'full-banner' ? '2px solid var(--mgmt-accent, #2563EB)' : '1px solid var(--mgmt-border, #CBD5E1)',
-                  background: configForm.layoutType === 'full-banner' ? 'var(--mgmt-accent-subtle, #EFF6FF)' : 'var(--mgmt-card-bg, #FFFFFF)',
-                  borderRadius: '12px',
-                  padding: '14px',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'flex-start',
-                  gap: '12px',
-                  transition: 'all 0.15s ease'
-                }}
-              >
-                <div style={{
-                  width: '36px',
-                  height: '36px',
-                  borderRadius: '8px',
-                  background: configForm.layoutType === 'full-banner' ? 'var(--mgmt-accent, #2563EB)' : '#F1F5F9',
-                  color: configForm.layoutType === 'full-banner' ? '#FFFFFF' : '#64748B',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  flexShrink: 0
-                }}>
-                  <ImageIcon size={18} />
-                </div>
-                <div>
-                  <div style={{ fontWeight: 800, fontSize: '13px', color: 'var(--mgmt-text-main, #0F172A)' }}>
-                    Ảnh Banner Lớn Toàn Chiều Rộng
-                  </div>
-                  <div style={{ fontSize: '11px', color: 'var(--mgmt-text-muted, #64748B)', marginTop: '2px' }}>
-                    Một ảnh Banner lớn bao trùm toàn màn hình, bên dưới là danh sách sản phẩm
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Form Fields: Nếu chọn Bố Cục Chia Đôi (Split) */}
-          {configForm.layoutType === 'split' && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', background: '#FAFAFA', padding: '16px', borderRadius: '12px', border: '1px solid var(--mgmt-border, #E2E8F0)' }}>
-              {/* Chọn hướng chia đôi */}
+          {/* Grid 2 Cột: Bên trái Nhập liệu - Bên phải Xem trước trực tiếp */}
+          <div style={{ display: 'grid', gridTemplateColumns: '1.25fr 0.95fr', gap: '24px', alignItems: 'start' }}>
+            
+            {/* CỘT BÊN TRÁI: CÁC THIẾT LẬP CẤU HÌNH */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+              {/* Chọn Kiểu Bố Cục */}
               <div>
-                <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
-                  HƯỚNG BỐ CỤC CHIA ĐÔI:
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: 800, color: 'var(--mgmt-text-main, #0F172A)', marginBottom: '8px' }}>
+                  CHỌN KIỂU BỐ CỤC BANNER:
                 </label>
-                <div style={{ display: 'flex', gap: '20px' }}>
-                  <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12.5px', cursor: 'pointer', fontWeight: 600 }}>
-                    <input
-                      type="radio"
-                      name="splitDirection"
-                      value="left-text"
-                      checked={configForm.splitDirection === 'left-text'}
-                      onChange={() => setConfigForm({ ...configForm, splitDirection: 'left-text' })}
-                    />
-                    Nội dung bên trái — Ảnh bên phải (Mặc định)
-                  </label>
-                  <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12.5px', cursor: 'pointer', fontWeight: 600 }}>
-                    <input
-                      type="radio"
-                      name="splitDirection"
-                      value="right-text"
-                      checked={configForm.splitDirection === 'right-text'}
-                      onChange={() => setConfigForm({ ...configForm, splitDirection: 'right-text' })}
-                    />
-                    Ảnh bên trái — Nội dung bên phải
-                  </label>
-                </div>
-              </div>
-
-              {/* Thông tin chữ */}
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-                <Input
-                  label="Huy hiệu nhỏ (Badge)"
-                  value={configForm.bannerBadge}
-                  onChange={(e) => setConfigForm({ ...configForm, bannerBadge: e.target.value })}
-                  placeholder="Vd: ✨ Bộ Sưu Tập Quà Biếu & Quà Tết 2026"
-                />
-                <Input
-                  label="Tiêu đề chính (Heading)"
-                  value={configForm.bannerTitle}
-                  onChange={(e) => setConfigForm({ ...configForm, bannerTitle: e.target.value })}
-                  placeholder="Vd: Tuyệt Tác Quà Biếu Trao Trọn Thành Ý"
-                />
-              </div>
-
-              <Input
-                label="Đoạn mô tả danh mục"
-                value={configForm.bannerSubtitle}
-                onChange={(e) => setConfigForm({ ...configForm, bannerSubtitle: e.target.value })}
-                placeholder="Vd: Đa dạng giỏ quà Tết cao cấp, hộp quà tất niên doanh nghiệp, rượu vang nhập khẩu..."
-              />
-
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-                <Input
-                  label="Mã ưu đãi 1 (Voucher)"
-                  value={configForm.promoCode1}
-                  onChange={(e) => setConfigForm({ ...configForm, promoCode1: e.target.value })}
-                  placeholder="Vd: Mã: TET2026 (Chiết khấu 10% doanh nghiệp)"
-                />
-                <Input
-                  label="Mã ưu đãi 2 (Voucher)"
-                  value={configForm.promoCode2}
-                  onChange={(e) => setConfigForm({ ...configForm, promoCode2: e.target.value })}
-                  placeholder="Vd: Mã: FREESHIP (Giao hàng toàn quốc)"
-                />
-              </div>
-
-              {/* Card sản phẩm nổi bật */}
-              <div style={{ borderTop: '1px solid #E2E8F0', paddingTop: '12px' }}>
-                <div style={{ fontSize: '12px', fontWeight: 800, color: '#1E293B', marginBottom: '8px' }}>
-                  CARD SẢN PHẨM NỔI BẬT BÊN CẠNH:
-                </div>
-                <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 0.8fr', gap: '12px' }}>
-                  <Input
-                    label="Tên sản phẩm nổi bật"
-                    value={configForm.featuredProductName}
-                    onChange={(e) => setConfigForm({ ...configForm, featuredProductName: e.target.value })}
-                    placeholder="Vd: Hộp Quà Tết Phú Quý VIP"
-                  />
-                  <Input
-                    label="Giá bán hiển thị (VNĐ)"
-                    type="number"
-                    value={configForm.featuredProductPrice}
-                    onChange={(e) => setConfigForm({ ...configForm, featuredProductPrice: Number(e.target.value) })}
-                    placeholder="1250000"
-                  />
-                </div>
-                <div style={{ marginTop: '10px' }}>
-                  <Input
-                    label="Link ảnh sản phẩm nổi bật (URL)"
-                    value={configForm.featuredProductImage}
-                    onChange={(e) => setConfigForm({ ...configForm, featuredProductImage: e.target.value })}
-                    placeholder="https://..."
-                  />
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Form Fields: Nếu chọn Banner Toàn Chiều Rộng (Full-width Banner) */}
-          {configForm.layoutType === 'full-banner' && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', background: '#FAFAFA', padding: '16px', borderRadius: '12px', border: '1px solid var(--mgmt-border, #E2E8F0)' }}>
-              <Input
-                label="Link ảnh Banner lớn toàn màn hình (URL)"
-                value={configForm.bannerImage}
-                onChange={(e) => setConfigForm({ ...configForm, bannerImage: e.target.value })}
-                placeholder="https://images.unsplash.com/..."
-              />
-
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-                <Input
-                  label="Tiêu đề chữ phủ trên Banner (Tùy chọn)"
-                  value={configForm.bannerTitle}
-                  onChange={(e) => setConfigForm({ ...configForm, bannerTitle: e.target.value })}
-                  placeholder="Để trống nếu ảnh đã có chữ sẵn"
-                />
-                <Input
-                  label="Mô tả phụ phủ trên Banner (Tùy chọn)"
-                  value={configForm.bannerSubtitle}
-                  onChange={(e) => setConfigForm({ ...configForm, bannerSubtitle: e.target.value })}
-                  placeholder="Vd: Bộ sưu tập quà Tết thượng hạng 2026"
-                />
-              </div>
-
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-                <div>
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#475569', marginBottom: '6px' }}>
-                    Chiều cao Banner:
-                  </label>
-                  <select
-                    value={configForm.bannerHeight}
-                    onChange={(e) => setConfigForm({ ...configForm, bannerHeight: e.target.value })}
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                  {/* Option 1: Split Showcase */}
+                  <div
+                    onClick={() => setConfigForm({ ...configForm, layoutType: 'split' })}
                     style={{
-                      width: '100%',
-                      padding: '8px 12px',
-                      borderRadius: '8px',
-                      border: '1px solid var(--mgmt-border, #CBD5E1)',
-                      fontSize: '12.5px',
-                      background: '#FFFFFF'
+                      border: configForm.layoutType === 'split' ? '2px solid var(--mgmt-accent, #2563EB)' : '1px solid var(--mgmt-border, #CBD5E1)',
+                      background: configForm.layoutType === 'split' ? 'var(--mgmt-accent-subtle, #EFF6FF)' : 'var(--mgmt-card-bg, #FFFFFF)',
+                      borderRadius: '12px',
+                      padding: '14px',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'flex-start',
+                      gap: '12px',
+                      boxShadow: configForm.layoutType === 'split' ? '0 2px 8px rgba(37,99,235,0.15)' : 'none',
+                      transition: 'all 0.15s ease'
                     }}
                   >
-                    <option value="340px">Vừa phải (340px)</option>
-                    <option value="420px">Tiêu chuẩn sang trọng (420px)</option>
-                    <option value="500px">Toàn cảnh điện ảnh (500px)</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#475569', marginBottom: '6px' }}>
-                    Lớp phủ màu nền (Overlay):
-                  </label>
-                  <select
-                    value={configForm.bannerOverlay}
-                    onChange={(e) => setConfigForm({ ...configForm, bannerOverlay: e.target.value })}
-                    style={{
-                      width: '100%',
-                      padding: '8px 12px',
+                    <div style={{
+                      width: '36px',
+                      height: '36px',
                       borderRadius: '8px',
-                      border: '1px solid var(--mgmt-border, #CBD5E1)',
-                      fontSize: '12.5px',
-                      background: '#FFFFFF'
+                      background: configForm.layoutType === 'split' ? 'var(--mgmt-accent, #2563EB)' : '#F1F5F9',
+                      color: configForm.layoutType === 'split' ? '#FFFFFF' : '#64748B',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      flexShrink: 0
+                    }}>
+                      <Columns size={18} />
+                    </div>
+                    <div>
+                      <div style={{ fontWeight: 800, fontSize: '13px', color: 'var(--mgmt-text-main, #0F172A)' }}>
+                        Bố Cục Chia Đôi (Split)
+                      </div>
+                      <div style={{ fontSize: '11px', color: 'var(--mgmt-text-muted, #64748B)', marginTop: '2px' }}>
+                        Nội dung chữ kết hợp Card ảnh sản phẩm nổi bật bên cạnh
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Option 2: Full-width Banner */}
+                  <div
+                    onClick={() => setConfigForm({ ...configForm, layoutType: 'full-banner' })}
+                    style={{
+                      border: configForm.layoutType === 'full-banner' ? '2px solid var(--mgmt-accent, #2563EB)' : '1px solid var(--mgmt-border, #CBD5E1)',
+                      background: configForm.layoutType === 'full-banner' ? 'var(--mgmt-accent-subtle, #EFF6FF)' : 'var(--mgmt-card-bg, #FFFFFF)',
+                      borderRadius: '12px',
+                      padding: '14px',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'flex-start',
+                      gap: '12px',
+                      boxShadow: configForm.layoutType === 'full-banner' ? '0 2px 8px rgba(37,99,235,0.15)' : 'none',
+                      transition: 'all 0.15s ease'
                     }}
                   >
-                    <option value="wine-dark">Gradient đỏ rượu vang thương hiệu</option>
-                    <option value="subtle">Phủ tối điện ảnh (35%)</option>
-                    <option value="none">Trong suốt (nguyên bản ảnh gốc)</option>
-                  </select>
+                    <div style={{
+                      width: '36px',
+                      height: '36px',
+                      borderRadius: '8px',
+                      background: configForm.layoutType === 'full-banner' ? 'var(--mgmt-accent, #2563EB)' : '#F1F5F9',
+                      color: configForm.layoutType === 'full-banner' ? '#FFFFFF' : '#64748B',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      flexShrink: 0
+                    }}>
+                      <ImageIcon size={18} />
+                    </div>
+                    <div>
+                      <div style={{ fontWeight: 800, fontSize: '13px', color: 'var(--mgmt-text-main, #0F172A)' }}>
+                        Banner Toàn Chiều Rộng
+                      </div>
+                      <div style={{ fontSize: '11px', color: 'var(--mgmt-text-muted, #64748B)', marginTop: '2px' }}>
+                        Một ảnh Banner lớn toàn màn hình, bên dưới là danh sách sản phẩm
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
-            </div>
-          )}
 
-          {/* MOCKUP XEM TRƯỚC TRỰC QUAN (Live Miniature Preview) */}
-          <div>
-            <div style={{ fontSize: '12px', fontWeight: 800, color: 'var(--mgmt-text-main, #0F172A)', marginBottom: '6px' }}>
-              XEM TRƯỚC BỐ CỤC TRANG BÁN HÀNG (LIVE PREVIEW):
-            </div>
-            <div style={{
-              borderRadius: '12px',
-              border: '1px solid #E2E8F0',
-              overflow: 'hidden',
-              background: '#FDFBF7',
-              boxShadow: '0 4px 12px rgba(0,0,0,0.05)'
-            }}>
-              {configForm.layoutType === 'split' ? (
-                <div style={{
-                  padding: '16px',
-                  background: 'linear-gradient(135deg, #FDFBF7 0%, #FFF5E4 50%, #F8E7C8 100%)',
-                  display: 'flex',
-                  flexDirection: configForm.splitDirection === 'right-text' ? 'row-reverse' : 'row',
-                  gap: '16px',
-                  alignItems: 'center'
-                }}>
-                  {/* Left or Right Text */}
-                  <div style={{ flex: 1.2 }}>
-                    {configForm.bannerBadge && (
-                      <span style={{
-                        display: 'inline-block',
-                        padding: '2px 8px',
-                        borderRadius: '9999px',
-                        background: '#FFFFFF',
-                        border: '1px solid #731328',
-                        color: '#731328',
-                        fontSize: '9.5px',
-                        fontWeight: 700,
-                        marginBottom: '6px'
+              {/* NẾU CHỌN BỐ CỤC CHIA ĐÔI (SPLIT) */}
+              {configForm.layoutType === 'split' && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', background: '#FAFAFA', padding: '16px', borderRadius: '14px', border: '1px solid var(--mgmt-border, #E2E8F0)' }}>
+                  {/* Hướng bố cục chia đôi */}
+                  <div>
+                    <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
+                      VỊ TRÍ NỘI DUNG & ẢNH SẢN PHẨM:
+                    </label>
+                    <div style={{ display: 'flex', gap: '20px' }}>
+                      <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12.5px', cursor: 'pointer', fontWeight: 600 }}>
+                        <input
+                          type="radio"
+                          name="splitDirection"
+                          value="left-text"
+                          checked={configForm.splitDirection === 'left-text'}
+                          onChange={() => setConfigForm({ ...configForm, splitDirection: 'left-text' })}
+                        />
+                        Nội dung bên trái — Ảnh bên phải (Mặc định)
+                      </label>
+                      <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12.5px', cursor: 'pointer', fontWeight: 600 }}>
+                        <input
+                          type="radio"
+                          name="splitDirection"
+                          value="right-text"
+                          checked={configForm.splitDirection === 'right-text'}
+                          onChange={() => setConfigForm({ ...configForm, splitDirection: 'right-text' })}
+                        />
+                        Ảnh bên trái — Nội dung bên phải
+                      </label>
+                    </div>
+                  </div>
+
+                  {/* Thông tin chữ */}
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                    <Input
+                      label="Huy hiệu nhỏ (Badge)"
+                      value={configForm.bannerBadge}
+                      onChange={(e) => setConfigForm({ ...configForm, bannerBadge: e.target.value })}
+                      placeholder="Vd: ✨ Bộ Sưu Tập Quà Biếu & Quà Tết 2026"
+                    />
+                    <Input
+                      label="Tiêu đề chính (Heading)"
+                      value={configForm.bannerTitle}
+                      onChange={(e) => setConfigForm({ ...configForm, bannerTitle: e.target.value })}
+                      placeholder="Vd: Tuyệt Tác Quà Biếu Trao Trọn Thành Ý"
+                    />
+                  </div>
+
+                  <Input
+                    label="Đoạn mô tả danh mục"
+                    value={configForm.bannerSubtitle}
+                    onChange={(e) => setConfigForm({ ...configForm, bannerSubtitle: e.target.value })}
+                    placeholder="Vd: Đa dạng giỏ quà Tết cao cấp, hộp quà tất niên doanh nghiệp..."
+                  />
+
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                    <Input
+                      label="Mã ưu đãi 1 (Voucher)"
+                      value={configForm.promoCode1}
+                      onChange={(e) => setConfigForm({ ...configForm, promoCode1: e.target.value })}
+                      placeholder="Vd: Mã: TET2026 (Chiết khấu 10% doanh nghiệp)"
+                    />
+                    <Input
+                      label="Mã ưu đãi 2 (Voucher)"
+                      value={configForm.promoCode2}
+                      onChange={(e) => setConfigForm({ ...configForm, promoCode2: e.target.value })}
+                      placeholder="Vd: Mã: FREESHIP (Giao hàng toàn quốc)"
+                    />
+                  </div>
+
+                  {/* Khung sản phẩm nổi bật */}
+                  <div style={{ borderTop: '1px solid #E2E8F0', paddingTop: '14px' }}>
+                    <div style={{ fontSize: '12.5px', fontWeight: 800, color: '#1E293B', marginBottom: '10px' }}>
+                      CARD SẢN PHẨM NỔI BẬT:
+                    </div>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 0.8fr', gap: '12px' }}>
+                      <Input
+                        label="Tên sản phẩm nổi bật"
+                        value={configForm.featuredProductName}
+                        onChange={(e) => setConfigForm({ ...configForm, featuredProductName: e.target.value })}
+                        placeholder="Vd: Hộp Quà Tết Phú Quý VIP"
+                      />
+                      <Input
+                        label="Giá bán hiển thị (VNĐ)"
+                        type="number"
+                        value={configForm.featuredProductPrice}
+                        onChange={(e) => setConfigForm({ ...configForm, featuredProductPrice: Number(e.target.value) })}
+                        placeholder="1250000"
+                      />
+                    </div>
+
+                    {/* Chọn ảnh từ máy tính (Local File Picker) */}
+                    <div style={{ marginTop: '12px' }}>
+                      <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
+                        ẢNH SẢN PHẨM NỔI BẬT (CHỌN TỪ MÁY TÍNH):
+                      </label>
+                      <input
+                        type="file"
+                        id="featuredImgUploadInput"
+                        accept="image/*"
+                        style={{ display: 'none' }}
+                        onChange={(e) => handleLocalImageSelect(e, 'featuredProductImage')}
+                      />
+                      
+                      <div style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '14px',
+                        padding: '12px',
+                        borderRadius: '10px',
+                        border: '1.5px dashed var(--mgmt-border, #CBD5E1)',
+                        background: '#FFFFFF'
                       }}>
-                        {configForm.bannerBadge}
-                      </span>
-                    )}
-                    <div style={{ fontSize: '14px', fontWeight: 900, color: '#731328', lineHeight: '1.2', marginBottom: '4px' }}>
-                      {configForm.bannerTitle || 'Tiêu Đề Danh Mục Quà Tặng'}
+                        {configForm.featuredProductImage ? (
+                          <>
+                            <img
+                              src={configForm.featuredProductImage}
+                              alt="Preview"
+                              style={{ width: '80px', height: '65px', objectFit: 'cover', borderRadius: '8px', border: '1px solid #E2E8F0' }}
+                            />
+                            <div style={{ flex: 1, minWidth: 0 }}>
+                              <div style={{ fontSize: '12px', fontWeight: 700, color: '#0F172A', marginBottom: '4px' }}>
+                                ✓ Đã tải ảnh lên thành công
+                              </div>
+                              <div style={{ display: 'flex', gap: '8px' }}>
+                                <button
+                                  type="button"
+                                  onClick={() => document.getElementById('featuredImgUploadInput')?.click()}
+                                  style={{
+                                    fontSize: '11px',
+                                    fontWeight: 700,
+                                    padding: '5px 12px',
+                                    borderRadius: '6px',
+                                    border: '1px solid var(--mgmt-accent, #2563EB)',
+                                    background: 'var(--mgmt-accent-subtle, #EFF6FF)',
+                                    color: 'var(--mgmt-accent, #2563EB)',
+                                    cursor: 'pointer'
+                                  }}
+                                >
+                                  Đổi ảnh khác từ máy
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setConfigForm(prev => ({ ...prev, featuredProductImage: '' }))}
+                                  style={{
+                                    fontSize: '11px',
+                                    fontWeight: 600,
+                                    padding: '5px 10px',
+                                    borderRadius: '6px',
+                                    border: '1px solid #FECACA',
+                                    background: '#FEF2F2',
+                                    color: '#DC2626',
+                                    cursor: 'pointer'
+                                  }}
+                                >
+                                  Xóa ảnh
+                                </button>
+                              </div>
+                            </div>
+                          </>
+                        ) : (
+                          <div
+                            onClick={() => document.getElementById('featuredImgUploadInput')?.click()}
+                            style={{
+                              width: '100%',
+                              textAlign: 'center',
+                              padding: '16px 12px',
+                              cursor: 'pointer',
+                              color: 'var(--mgmt-accent, #2563EB)'
+                            }}
+                          >
+                            <Upload size={24} style={{ margin: '0 auto 6px', display: 'block' }} />
+                            <span style={{ fontSize: '12.5px', fontWeight: 700 }}>
+                              Bấm để chọn ảnh từ máy tính của bạn
+                            </span>
+                            <span style={{ fontSize: '11px', color: '#64748B', display: 'block', marginTop: '2px' }}>
+                              Hỗ trợ JPG, PNG, WEBP (Tối đa 15MB)
+                            </span>
+                          </div>
+                        )}
+                      </div>
                     </div>
-                    <div style={{ fontSize: '10.5px', color: '#4A2028', lineHeight: '1.3', marginBottom: '8px' }}>
-                      {configForm.bannerSubtitle || 'Mô tả chi tiết về nhóm quà tặng...'}
-                    </div>
-                    <div style={{ display: 'flex', gap: '6px' }}>
-                      {configForm.promoCode1 && (
-                        <span style={{ fontSize: '9px', padding: '2px 6px', background: '#FFFFFF', border: '1px dashed #731328', borderRadius: '4px', color: '#731328' }}>
-                          {configForm.promoCode1}
-                        </span>
+                  </div>
+                </div>
+              )}
+
+              {/* NẾU CHỌN BANNER TOÀN CHIỀU RỘNG (FULL-BANNER) */}
+              {configForm.layoutType === 'full-banner' && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', background: '#FAFAFA', padding: '16px', borderRadius: '14px', border: '1px solid var(--mgmt-border, #E2E8F0)' }}>
+                  {/* Chọn ảnh banner từ máy tính */}
+                  <div>
+                    <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
+                      ẢNH BANNER LỚN TOÀN MÀN HÌNH (CHỌN TỪ MÁY TÍNH):
+                    </label>
+                    <input
+                      type="file"
+                      id="bannerImgUploadInput"
+                      accept="image/*"
+                      style={{ display: 'none' }}
+                      onChange={(e) => handleLocalImageSelect(e, 'bannerImage')}
+                    />
+
+                    <div style={{
+                      padding: '12px',
+                      borderRadius: '10px',
+                      border: '1.5px dashed var(--mgmt-border, #CBD5E1)',
+                      background: '#FFFFFF'
+                    }}>
+                      {configForm.bannerImage ? (
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+                          <img
+                            src={configForm.bannerImage}
+                            alt="Banner Preview"
+                            style={{ width: '140px', height: '65px', objectFit: 'cover', borderRadius: '8px', border: '1px solid #E2E8F0' }}
+                          />
+                          <div style={{ flex: 1, minWidth: 0 }}>
+                            <div style={{ fontSize: '12px', fontWeight: 700, color: '#0F172A', marginBottom: '4px' }}>
+                              ✓ Đã chọn ảnh banner từ máy tính
+                            </div>
+                            <div style={{ display: 'flex', gap: '8px' }}>
+                              <button
+                                type="button"
+                                onClick={() => document.getElementById('bannerImgUploadInput')?.click()}
+                                style={{
+                                  fontSize: '11px',
+                                  fontWeight: 700,
+                                  padding: '5px 12px',
+                                  borderRadius: '6px',
+                                  border: '1px solid var(--mgmt-accent, #2563EB)',
+                                  background: 'var(--mgmt-accent-subtle, #EFF6FF)',
+                                  color: 'var(--mgmt-accent, #2563EB)',
+                                  cursor: 'pointer'
+                                }}
+                              >
+                                Đổi ảnh banner khác
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setConfigForm(prev => ({ ...prev, bannerImage: '' }))}
+                                style={{
+                                  fontSize: '11px',
+                                  fontWeight: 600,
+                                  padding: '5px 10px',
+                                  borderRadius: '6px',
+                                  border: '1px solid #FECACA',
+                                  background: '#FEF2F2',
+                                  color: '#DC2626',
+                                  cursor: 'pointer'
+                                }}
+                              >
+                                Xóa ảnh
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      ) : (
+                        <div
+                          onClick={() => document.getElementById('bannerImgUploadInput')?.click()}
+                          style={{
+                            width: '100%',
+                            textAlign: 'center',
+                            padding: '20px 12px',
+                            cursor: 'pointer',
+                            color: 'var(--mgmt-accent, #2563EB)'
+                          }}
+                        >
+                          <Upload size={26} style={{ margin: '0 auto 6px', display: 'block' }} />
+                          <span style={{ fontSize: '13px', fontWeight: 700 }}>
+                            Bấm để chọn file ảnh Banner từ máy tính của bạn
+                          </span>
+                          <span style={{ fontSize: '11px', color: '#64748B', display: 'block', marginTop: '2px' }}>
+                            Kích thước đề xuất: 1920x600px hoặc 1600x500px (Tối đa 15MB)
+                          </span>
+                        </div>
                       )}
                     </div>
                   </div>
 
-                  {/* Featured Card */}
-                  <div style={{ flex: 0.8, position: 'relative', borderRadius: '10px', overflow: 'hidden', border: '2px solid #FFFFFF', boxShadow: '0 4px 12px rgba(115,19,40,0.15)' }}>
-                    <img
-                      src={configForm.featuredProductImage || 'https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=400&q=80'}
-                      alt="Featured"
-                      style={{ width: '100%', height: '90px', objectFit: 'cover' }}
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                    <Input
+                      label="Tiêu đề chữ phủ trên Banner (Tùy chọn)"
+                      value={configForm.bannerTitle}
+                      onChange={(e) => setConfigForm({ ...configForm, bannerTitle: e.target.value })}
+                      placeholder="Để trống nếu ảnh đã có chữ sẵn"
                     />
-                    <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, background: 'rgba(115,19,40,0.9)', color: '#FDEFD6', padding: '4px 8px', fontSize: '9.5px', display: 'flex', justifyContent: 'space-between' }}>
-                      <span style={{ fontWeight: 700 }}>{configForm.featuredProductName || 'Sản phẩm VIP'}</span>
-                      <span style={{ fontWeight: 800 }}>{(configForm.featuredProductPrice || 1250000).toLocaleString('vi-VN')} ₫</span>
-                    </div>
+                    <Input
+                      label="Mô tả phụ phủ trên Banner (Tùy chọn)"
+                      value={configForm.bannerSubtitle}
+                      onChange={(e) => setConfigForm({ ...configForm, bannerSubtitle: e.target.value })}
+                      placeholder="Vd: Bộ sưu tập quà Tết thượng hạng 2026"
+                    />
                   </div>
-                </div>
-              ) : (
-                <div style={{
-                  position: 'relative',
-                  height: '110px',
-                  backgroundImage: `url(${configForm.bannerImage || 'https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=800&q=80'})`,
-                  backgroundSize: 'cover',
-                  backgroundPosition: 'center',
-                  display: 'flex',
-                  alignItems: 'center',
-                  padding: '16px'
-                }}>
-                  <div style={{
-                    position: 'absolute',
-                    inset: 0,
-                    background: configForm.bannerOverlay === 'wine-dark'
-                      ? 'linear-gradient(90deg, rgba(88,14,30,0.85) 0%, rgba(115,19,40,0.5) 100%)'
-                      : configForm.bannerOverlay === 'subtle'
-                      ? 'rgba(0,0,0,0.4)'
-                      : 'transparent'
-                  }} />
-                  <div style={{ position: 'relative', zIndex: 2, color: '#FFFFFF' }}>
-                    <div style={{ fontSize: '14px', fontWeight: 900 }}>
-                      {configForm.bannerTitle || configuringCat?.name || 'Banner Toàn Chiều Rộng'}
+
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                    <div>
+                      <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#475569', marginBottom: '6px' }}>
+                        Chiều cao Banner:
+                      </label>
+                      <select
+                        value={configForm.bannerHeight}
+                        onChange={(e) => setConfigForm({ ...configForm, bannerHeight: e.target.value })}
+                        style={{
+                          width: '100%',
+                          padding: '8px 12px',
+                          borderRadius: '8px',
+                          border: '1px solid var(--mgmt-border, #CBD5E1)',
+                          fontSize: '12.5px',
+                          background: '#FFFFFF'
+                        }}
+                      >
+                        <option value="340px">Vừa phải (340px)</option>
+                        <option value="420px">Tiêu chuẩn sang trọng (420px)</option>
+                        <option value="500px">Toàn cảnh điện ảnh (500px)</option>
+                      </select>
                     </div>
-                    <div style={{ fontSize: '10px', opacity: 0.9, marginTop: '2px' }}>
-                      {configForm.bannerSubtitle || 'Bên dưới sẽ là danh sách các sản phẩm thuộc danh mục này'}
+
+                    <div>
+                      <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#475569', marginBottom: '6px' }}>
+                        Lớp phủ màu nền (Overlay):
+                      </label>
+                      <select
+                        value={configForm.bannerOverlay}
+                        onChange={(e) => setConfigForm({ ...configForm, bannerOverlay: e.target.value })}
+                        style={{
+                          width: '100%',
+                          padding: '8px 12px',
+                          borderRadius: '8px',
+                          border: '1px solid var(--mgmt-border, #CBD5E1)',
+                          fontSize: '12.5px',
+                          background: '#FFFFFF'
+                        }}
+                      >
+                        <option value="wine-dark">Gradient đỏ rượu vang thương hiệu</option>
+                        <option value="subtle">Phủ tối điện ảnh (35%)</option>
+                        <option value="none">Trong suốt (nguyên bản ảnh gốc)</option>
+                      </select>
                     </div>
                   </div>
                 </div>
               )}
             </div>
+
+            {/* CỘT BÊN PHẢI: XEM TRƯỚC TRỰC QUAN (STICKY LIVE PREVIEW MOCKUP) */}
+            <div style={{ position: 'sticky', top: '10px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <span style={{ fontSize: '12px', fontWeight: 800, color: 'var(--mgmt-text-main, #0F172A)' }}>
+                  XEM TRƯỚC BỐ CỤC TRANG BÁN HÀNG:
+                </span>
+                <span style={{ fontSize: '10.5px', fontWeight: 700, color: 'var(--mgmt-accent, #2563EB)', background: 'var(--mgmt-accent-subtle, #EFF6FF)', padding: '2px 8px', borderRadius: '10px' }}>
+                  Live Real-time
+                </span>
+              </div>
+
+              <div style={{
+                borderRadius: '16px',
+                border: '1.5px solid var(--mgmt-border, #CBD5E1)',
+                overflow: 'hidden',
+                background: '#FDFBF7',
+                boxShadow: '0 8px 24px rgba(0,0,0,0.08)'
+              }}>
+                {configForm.layoutType === 'split' ? (
+                  <div style={{
+                    padding: '20px',
+                    background: 'linear-gradient(135deg, #FDFBF7 0%, #FFF5E4 50%, #F8E7C8 100%)',
+                    display: 'flex',
+                    flexDirection: configForm.splitDirection === 'right-text' ? 'row-reverse' : 'row',
+                    gap: '16px',
+                    alignItems: 'center'
+                  }}>
+                    {/* Phần chữ */}
+                    <div style={{ flex: 1.2 }}>
+                      {configForm.bannerBadge && (
+                        <span style={{
+                          display: 'inline-block',
+                          padding: '2px 8px',
+                          borderRadius: '9999px',
+                          background: '#FFFFFF',
+                          border: '1px solid #731328',
+                          color: '#731328',
+                          fontSize: '9px',
+                          fontWeight: 700,
+                          marginBottom: '6px'
+                        }}>
+                          {configForm.bannerBadge}
+                        </span>
+                      )}
+                      <div style={{ fontSize: '14px', fontWeight: 900, color: '#731328', lineHeight: '1.2', marginBottom: '4px' }}>
+                        {configForm.bannerTitle || 'Tiêu Đề Danh Mục Quà Tặng'}
+                      </div>
+                      <div style={{ fontSize: '10px', color: '#4A2028', lineHeight: '1.3', marginBottom: '8px' }}>
+                        {configForm.bannerSubtitle || 'Mô tả chi tiết về nhóm quà tặng...'}
+                      </div>
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
+                        {configForm.promoCode1 && (
+                          <span style={{ fontSize: '8.5px', padding: '2px 6px', background: '#FFFFFF', border: '1px dashed #731328', borderRadius: '4px', color: '#731328' }}>
+                            {configForm.promoCode1}
+                          </span>
+                        )}
+                        {configForm.promoCode2 && (
+                          <span style={{ fontSize: '8.5px', padding: '2px 6px', background: '#FFFFFF', border: '1px dashed #731328', borderRadius: '4px', color: '#731328' }}>
+                            {configForm.promoCode2}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Card sản phẩm nổi bật */}
+                    <div style={{ flex: 0.8, position: 'relative', borderRadius: '12px', overflow: 'hidden', border: '2px solid #FFFFFF', boxShadow: '0 4px 14px rgba(115,19,40,0.18)' }}>
+                      <img
+                        src={configForm.featuredProductImage || 'https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=400&q=80'}
+                        alt="Featured"
+                        style={{ width: '100%', height: '110px', objectFit: 'cover' }}
+                      />
+                      <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, background: 'rgba(115,19,40,0.92)', color: '#FDEFD6', padding: '5px 8px', fontSize: '9px', display: 'flex', justifyContent: 'space-between' }}>
+                        <span style={{ fontWeight: 700 }}>{configForm.featuredProductName || 'Sản phẩm VIP'}</span>
+                        <span style={{ fontWeight: 800, color: '#FFD166' }}>{(configForm.featuredProductPrice || 1250000).toLocaleString('vi-VN')} ₫</span>
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <div style={{
+                    position: 'relative',
+                    height: '160px',
+                    backgroundImage: `url(${configForm.bannerImage || 'https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=800&q=80'})`,
+                    backgroundSize: 'cover',
+                    backgroundPosition: 'center',
+                    display: 'flex',
+                    alignItems: 'center',
+                    padding: '20px'
+                  }}>
+                    <div style={{
+                      position: 'absolute',
+                      inset: 0,
+                      background: configForm.bannerOverlay === 'wine-dark'
+                        ? 'linear-gradient(90deg, rgba(88,14,30,0.88) 0%, rgba(115,19,40,0.55) 100%)'
+                        : configForm.bannerOverlay === 'subtle'
+                        ? 'rgba(0,0,0,0.42)'
+                        : 'transparent'
+                    }} />
+                    <div style={{ position: 'relative', zIndex: 2, color: '#FFFFFF' }}>
+                      <div style={{ fontSize: '15px', fontWeight: 900, textShadow: '0 2px 6px rgba(0,0,0,0.5)' }}>
+                        {configForm.bannerTitle || configuringCat?.name || 'Banner Toàn Chiều Rộng'}
+                      </div>
+                      <div style={{ fontSize: '11px', opacity: 0.95, marginTop: '4px', textShadow: '0 1px 4px rgba(0,0,0,0.5)' }}>
+                        {configForm.bannerSubtitle || 'Bên dưới sẽ là danh sách các sản phẩm thuộc danh mục này'}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Mô phỏng danh sách sản phẩm bên dưới */}
+                <div style={{ padding: '12px', background: '#FFFFFF', borderTop: '1px solid #E2E8F0' }}>
+                  <div style={{ fontSize: '11px', fontWeight: 700, color: '#64748B', marginBottom: '8px' }}>
+                    DANH SÁCH SẢN PHẨM BÊN DƯỚI:
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '6px' }}>
+                    {[1, 2, 3].map((item) => (
+                      <div key={item} style={{ background: '#F8FAFC', borderRadius: '6px', padding: '6px', border: '1px solid #E2E8F0', textAlign: 'center' }}>
+                        <div style={{ width: '100%', height: '35px', background: '#E2E8F0', borderRadius: '4px', marginBottom: '4px' }} />
+                        <div style={{ width: '80%', height: '6px', background: '#CBD5E1', borderRadius: '3px', margin: '0 auto 2px' }} />
+                        <div style={{ width: '50%', height: '5px', background: '#94A3B8', borderRadius: '3px', margin: '0 auto' }} />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+
           </div>
 
           {/* Action buttons */}
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', paddingTop: '10px', borderTop: '1px solid var(--mgmt-border, #E2E8F0)' }}>
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', paddingTop: '14px', borderTop: '1px solid var(--mgmt-border, #E2E8F0)' }}>
             <Button variant="outline" type="button" onClick={() => setConfigModalOpen(false)}>
               Hủy
             </Button>
