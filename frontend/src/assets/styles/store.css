@@ -1581,20 +1581,20 @@
    SOLIX GIFTS - LUXURY STYLING FOR CART, CHECKOUT & PROFILE
    ========================================================================== */
 
-/* Breadcrumb Navigation - Tách rời header thoáng đãng */
+/* Breadcrumb Navigation - Cân đối khoảng cách trên và dưới hoàn hảo (24px = 24px) */
 .solix-breadcrumb {
   display: flex;
   align-items: center;
   gap: 8px;
   font-size: 13.5px;
   color: #8C5963;
-  margin-top: 14px;
-  margin-bottom: 28px;
+  margin-top: 0;
+  margin-bottom: 24px;
 }
 
-/* Page Inner Spacing - Tách rời header ở trên và footer ở dưới */
+/* Page Inner Spacing - Tách đều header ở trên (24px) và footer ở dưới (72px) */
 .store-page-spacing {
-  padding-top: 36px;
+  padding-top: 24px;
   padding-bottom: 72px;
 }
 

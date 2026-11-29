@@ -2,9 +2,9 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 import {
-  User, Phone, MapPin, Lock, Save, Camera, Shield, CheckCircle,
-  AlertCircle, Home, Building, Plus, Trash2, Edit3, Eye, EyeOff,
-  ShoppingBag, ChevronRight, Award, Sparkles, Star
+  User, Phone, MapPin, Lock, Save, Camera, CheckCircle,
+  AlertCircle, Home, Building, Plus, Trash2, Eye, EyeOff,
+  ShoppingBag, ChevronRight, Star, Sparkles
 } from 'lucide-react';
 import {
   PROVINCE_NAMES,
@@ -20,22 +20,23 @@ const ProfilePage = () => {
   const [loading, setLoading] = useState(false);
   const [msg, setMsg] = useState({ text: '', type: '' });
 
-  // Tab 1: Profile Form
+  // Tab 1: Profile Form (Thông tin cá nhân - 6 trường chia 3 hàng, mỗi bên 3 cái)
   const [profileForm, setProfileForm] = useState({
     name: user?.name || '',
     phone: user?.phone || '',
     email: user?.email || '',
+    role: user?.role === 'admin' ? 'Quản trị viên (Admin)' : 'Khách hàng thành viên',
     gender: 'Nam',
     birthday: '1995-10-15',
     avatar: user?.avatar || ''
   });
 
-  // Tab 2: Address Book State (lấy từ cơ sở dữ liệu MongoDB user.addresses)
+  // Tab 2: Address Book State (Lưu trong MongoDB CSDL)
   const [addressList, setAddressList] = useState([]);
+  const [selectedAddressIndex, setSelectedAddressIndex] = useState(0); // Chỉ mục địa chỉ đang chọn xem/sửa
+  const [isAddingNewAddress, setIsAddingNewAddress] = useState(false); // Trạng thái thêm mới
 
-  // Modal Thêm hoặc Sửa địa chỉ
-  const [showAddressModal, setShowAddressModal] = useState(false);
-  const [editingAddressId, setEditingAddressId] = useState(null);
+  // Form địa chỉ nhận hàng (hiển thị trực tiếp trong card trắng đồng nhất)
   const [addressForm, setAddressForm] = useState({
     label: 'Nhà riêng',
     tag: 'home',
@@ -57,7 +58,7 @@ const ProfilePage = () => {
   });
   const [showPasswords, setShowPasswords] = useState(false);
 
-  // Khởi tạo danh sách địa chỉ từ cơ sở dữ liệu (user.addresses)
+  // Khởi tạo thông tin từ user (CSDL MongoDB)
   useEffect(() => {
     if (user) {
       setProfileForm(prev => ({
@@ -65,14 +66,15 @@ const ProfilePage = () => {
         name: user.name || '',
         phone: user.phone || '',
         email: user.email || '',
+        role: user.role === 'admin' ? 'Quản trị viên (Admin)' : 'Khách hàng thành viên',
         avatar: user.avatar || ''
       }));
 
+      let list = [];
       if (user.addresses && user.addresses.length > 0) {
-        setAddressList(user.addresses);
+        list = user.addresses;
       } else if (user.address) {
-        // Nếu user có chuỗi address cũ nhưng chưa có mảng addresses, tạo địa chỉ đầu tiên
-        setAddressList([
+        list = [
           {
             _id: 'default-1',
             label: 'Nhà riêng',
@@ -86,10 +88,9 @@ const ProfilePage = () => {
             note: '',
             isDefault: true
           }
-        ]);
+        ];
       } else {
-        // Template địa chỉ mẫu
-        setAddressList([
+        list = [
           {
             _id: 'seed-1',
             label: 'Nhà riêng',
@@ -103,10 +104,95 @@ const ProfilePage = () => {
             note: 'Giao tận cửa nhà, gọi trước 10 phút',
             isDefault: true
           }
-        ]);
+        ];
+      }
+
+      setAddressList(list);
+
+      // Điền địa chỉ mặc định hoặc địa chỉ đầu tiên vào form trắng
+      const defaultIdx = list.findIndex(a => a.isDefault);
+      const activeIdx = defaultIdx >= 0 ? defaultIdx : 0;
+      setSelectedAddressIndex(activeIdx);
+      if (list[activeIdx]) {
+        loadAddressToForm(list[activeIdx]);
       }
     }
   }, [user]);
+
+  // Nạp dữ liệu của một địa chỉ vào form trắng
+  const loadAddressToForm = (addr) => {
+    const prov = addr.province || 'Hà Nội';
+    const districts = getDistrictsByProvince(prov);
+    const dist = addr.district || districts[0] || 'Quận Hoàn Kiếm';
+    const wards = getWardsByDistrict(prov, dist);
+
+    setAddressForm({
+      label: addr.label || 'Nhà riêng',
+      tag: addr.tag || 'home',
+      recipientName: addr.recipientName || '',
+      phone: addr.phone || '',
+      province: prov,
+      district: dist,
+      ward: addr.ward || wards[0] || '',
+      streetAddress: addr.streetAddress || '',
+      note: addr.note || '',
+      isDefault: !!addr.isDefault
+    });
+  };
+
+  // Chuyển chọn một địa chỉ trong danh sách
+  const handleSelectAddressTab = (idx) => {
+    setIsAddingNewAddress(false);
+    setSelectedAddressIndex(idx);
+    if (addressList[idx]) {
+      loadAddressToForm(addressList[idx]);
+    }
+  };
+
+  // Bật chế độ thêm địa chỉ mới
+  const handleStartAddNewAddress = () => {
+    setIsAddingNewAddress(true);
+    const prov = 'Hà Nội';
+    const districts = getDistrictsByProvince(prov);
+    const dist = districts[0] || 'Quận Hoàn Kiếm';
+    const wards = getWardsByDistrict(prov, dist);
+
+    setAddressForm({
+      label: 'Địa chỉ mới',
+      tag: 'home',
+      recipientName: user?.name || '',
+      phone: user?.phone || '',
+      province: prov,
+      district: dist,
+      ward: wards[0] || '',
+      streetAddress: '',
+      note: '',
+      isDefault: addressList.length === 0
+    });
+  };
+
+  // Khi đổi Tỉnh / Thành phố trong form -> Tự cập nhật Quận/Huyện & Phường/Xã
+  const handleProvinceChange = (prov) => {
+    const districts = getDistrictsByProvince(prov);
+    const firstDist = districts[0] || '';
+    const wards = getWardsByDistrict(prov, firstDist);
+    setAddressForm(prev => ({
+      ...prev,
+      province: prov,
+      district: firstDist,
+      ward: wards[0] || ''
+    }));
+  };
+
+  // Khi đổi Quận / Huyện trong form -> Tự cập nhật Phường/Xã
+  const handleDistrictChange = (dist) => {
+    const wards = getWardsByDistrict(addressForm.province, dist);
+    setAddressForm(prev => ({
+      ...prev,
+      district: dist,
+      ward: wards[0] || ''
+    }));
+  };
 
   // Xử lý chọn ảnh đại diện từ máy tính
   const handleAvatarFileSelect = (e) => {
@@ -146,118 +232,7 @@ const ProfilePage = () => {
     }
   };
 
-  // Mở modal thêm địa chỉ mới
-  const handleOpenAddAddress = () => {
-    const defaultProvince = 'Hà Nội';
-    const districts = getDistrictsByProvince(defaultProvince);
-    const defaultDistrict = districts[0] || 'Quận Hoàn Kiếm';
-    const wards = getWardsByDistrict(defaultProvince, defaultDistrict);
-
-    setEditingAddressId(null);
-    setAddressForm({
-      label: 'Nhà riêng',
-      tag: 'home',
-      recipientName: user?.name || '',
-      phone: user?.phone || '',
-      province: defaultProvince,
-      district: defaultDistrict,
-      ward: wards[0] || 'Phường Tràng Tiền',
-      streetAddress: '',
-      note: '',
-      isDefault: addressList.length === 0
-    });
-    setShowAddressModal(true);
-  };
-
-  // Mở modal sửa địa chỉ
-  const handleOpenEditAddress = (addr) => {
-    const province = addr.province || 'Hà Nội';
-    const districts = getDistrictsByProvince(province);
-    const district = addr.district || districts[0] || '';
-    const wards = getWardsByDistrict(province, district);
-
-    setEditingAddressId(addr._id || addr.id);
-    setAddressForm({
-      label: addr.label || 'Nhà riêng',
-      tag: addr.tag || 'home',
-      recipientName: addr.recipientName || '',
-      phone: addr.phone || '',
-      province,
-      district,
-      ward: addr.ward || wards[0] || '',
-      streetAddress: addr.streetAddress || '',
-      note: addr.note || '',
-      isDefault: !!addr.isDefault
-    });
-    setShowAddressModal(true);
-  };
-
-  // Khi thay đổi Tỉnh / Thành phố trong form địa chỉ -> tự động cập nhật danh sách Quận / Huyện & Phường / Xã
-  const handleProvinceChange = (prov) => {
-    const districts = getDistrictsByProvince(prov);
-    const firstDistrict = districts[0] || '';
-    const wards = getWardsByDistrict(prov, firstDistrict);
-    setAddressForm(prev => ({
-      ...prev,
-      province: prov,
-      district: firstDistrict,
-      ward: wards[0] || ''
-    }));
-  };
-
-  // Khi thay đổi Quận / Huyện trong form địa chỉ -> tự động cập nhật Phường / Xã
-  const handleDistrictChange = (dist) => {
-    const wards = getWardsByDistrict(addressForm.province, dist);
-    setAddressForm(prev => ({
-      ...prev,
-      district: dist,
-      ward: wards[0] || ''
-    }));
-  };
-
-  // Xóa địa chỉ và lưu trực tiếp vào cơ sở dữ liệu MongoDB
-  const handleDeleteAddress = async (id) => {
-    if (!window.confirm('Bạn có chắc chắn muốn xóa địa chỉ nhận hàng này?')) return;
-
-    const next = addressList.filter(a => (a._id || a.id) !== id);
-    if (next.length > 0 && !next.some(a => a.isDefault)) {
-      next[0].isDefault = true;
-    }
-
-    try {
-      setLoading(true);
-      const res = await updateProfile({ addresses: next });
-      if (res?.addresses) setAddressList(res.addresses);
-      else setAddressList(next);
-      setMsg({ text: 'Đã xóa địa chỉ và lưu thay đổi vào cơ sở dữ liệu thành công', type: 'success' });
-    } catch (err) {
-      setMsg({ text: err.response?.data?.message || err.message || 'Không thể xóa địa chỉ', type: 'error' });
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // Đặt làm địa chỉ mặc định và lưu vào cơ sở dữ liệu MongoDB
-  const handleSetDefaultAddress = async (id) => {
-    const updated = addressList.map(a => ({
-      ...a,
-      isDefault: (a._id || a.id) === id
-    }));
-
-    try {
-      setLoading(true);
-      const res = await updateProfile({ addresses: updated });
-      if (res?.addresses) setAddressList(res.addresses);
-      else setAddressList(updated);
-      setMsg({ text: 'Đã cập nhật địa chỉ giao hàng mặc định vào cơ sở dữ liệu!', type: 'success' });
-    } catch (err) {
-      setMsg({ text: err.response?.data?.message || err.message || 'Không thể đặt mặc định', type: 'error' });
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // Lưu form Thêm / Sửa địa chỉ trực tiếp vào cơ sở dữ liệu MongoDB
+  // Lưu form Địa chỉ nhận hàng (Tab 2) trực tiếp vào MongoDB
   const handleSaveAddressForm = async (e) => {
     e.preventDefault();
     if (!addressForm.recipientName.trim() || !addressForm.phone.trim() || !addressForm.streetAddress.trim()) {
@@ -267,10 +242,20 @@ const ProfilePage = () => {
 
     let updatedList = [...addressList];
 
-    if (editingAddressId) {
-      // Chỉnh sửa
-      updatedList = updatedList.map(a => {
-        if ((a._id || a.id) === editingAddressId) {
+    if (isAddingNewAddress) {
+      // Thêm mới
+      if (addressForm.isDefault) {
+        updatedList = updatedList.map(a => ({ ...a, isDefault: false }));
+      }
+      updatedList.push({ ...addressForm });
+      setSelectedAddressIndex(updatedList.length - 1);
+    } else {
+      // Chỉnh sửa địa chỉ hiện tại đang chọn
+      const currentAddr = addressList[selectedAddressIndex];
+      const targetId = currentAddr?._id || currentAddr?.id;
+
+      updatedList = updatedList.map((a, idx) => {
+        if (idx === selectedAddressIndex || (targetId && (a._id || a.id) === targetId)) {
           return {
             ...a,
             ...addressForm,
@@ -279,30 +264,76 @@ const ProfilePage = () => {
         }
         return addressForm.isDefault ? { ...a, isDefault: false } : a;
       });
-    } else {
-      // Thêm mới
-      if (addressForm.isDefault) {
-        updatedList = updatedList.map(a => ({ ...a, isDefault: false }));
-      }
-      updatedList.push({
-        ...addressForm
-      });
     }
 
     try {
       setLoading(true);
       const res = await updateProfile({ addresses: updatedList });
-      if (res?.addresses) setAddressList(res.addresses);
-      else setAddressList(updatedList);
-      setShowAddressModal(false);
+      if (res?.addresses) {
+        setAddressList(res.addresses);
+      } else {
+        setAddressList(updatedList);
+      }
+      setIsAddingNewAddress(false);
       setMsg({
-        text: editingAddressId
-          ? 'Đã cập nhật thông tin địa chỉ vào cơ sở dữ liệu thành công!'
-          : 'Đã lưu địa chỉ nhận hàng mới vào cơ sở dữ liệu thành công!',
+        text: isAddingNewAddress
+          ? 'Đã thêm và lưu địa chỉ nhận hàng mới vào cơ sở dữ liệu thành công!'
+          : 'Đã cập nhật thông tin địa chỉ nhận hàng vào cơ sở dữ liệu thành công!',
         type: 'success'
       });
     } catch (err) {
       setMsg({ text: err.response?.data?.message || err.message || 'Lưu địa chỉ thất bại', type: 'error' });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Xóa địa chỉ đang chọn
+  const handleDeleteCurrentAddress = async () => {
+    if (!window.confirm('Bạn có chắc chắn muốn xóa địa chỉ nhận hàng này?')) return;
+
+    const currentAddr = addressList[selectedAddressIndex];
+    const targetId = currentAddr?._id || currentAddr?.id;
+
+    const next = addressList.filter((a, idx) => idx !== selectedAddressIndex && (a._id || a.id) !== targetId);
+    if (next.length > 0 && !next.some(a => a.isDefault)) {
+      next[0].isDefault = true;
+    }
+
+    try {
+      setLoading(true);
+      const res = await updateProfile({ addresses: next });
+      const finalList = res?.addresses || next;
+      setAddressList(finalList);
+      setSelectedAddressIndex(0);
+      if (finalList[0]) {
+        loadAddressToForm(finalList[0]);
+      }
+      setIsAddingNewAddress(false);
+      setMsg({ text: 'Đã xóa địa chỉ và lưu thay đổi vào cơ sở dữ liệu thành công!', type: 'success' });
+    } catch (err) {
+      setMsg({ text: err.response?.data?.message || err.message || 'Không thể xóa địa chỉ', type: 'error' });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Đặt địa chỉ đang chọn làm mặc định
+  const handleSetCurrentAddressAsDefault = async () => {
+    const updated = addressList.map((a, idx) => ({
+      ...a,
+      isDefault: idx === selectedAddressIndex
+    }));
+
+    try {
+      setLoading(true);
+      const res = await updateProfile({ addresses: updated });
+      if (res?.addresses) setAddressList(res.addresses);
+      else setAddressList(updated);
+      setAddressForm(prev => ({ ...prev, isDefault: true }));
+      setMsg({ text: 'Đã đặt địa chỉ này làm địa chỉ nhận hàng mặc định!', type: 'success' });
+    } catch (err) {
+      setMsg({ text: err.response?.data?.message || err.message || 'Không thể đặt mặc định', type: 'error' });
     } finally {
       setLoading(false);
     }
@@ -342,18 +373,18 @@ const ProfilePage = () => {
 
   return (
     <div className="store-container-inner store-page-spacing">
-      {/* Breadcrumb - Đã tách rời header một khoảng cách thoáng đãng */}
+      {/* Breadcrumb: Cân đối khoảng cách trên (24px) và dưới (24px) hoàn toàn bằng nhau */}
       <div className="solix-breadcrumb">
         <Link to="/">Trang chủ</Link>
         <ChevronRight size={14} />
         <span>Tài khoản của tôi</span>
       </div>
 
-      {/* Profile Luxury Header Card */}
+      {/* Profile Luxury Banner Header Card */}
       <div className="solix-card" style={{
         background: 'linear-gradient(135deg, #731328 0%, #8C1A33 60%, #580E1E 100%)',
         color: '#FDEFD6',
-        padding: '30px',
+        padding: '28px 32px',
         marginBottom: '32px',
         border: '1.5px solid #F3DCB7',
         position: 'relative',
@@ -380,8 +411,8 @@ const ProfilePage = () => {
               src={profileForm.avatar || user?.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=80'}
               alt={user?.name || 'Avatar'}
               style={{
-                width: '92px',
-                height: '92px',
+                width: '88px',
+                height: '88px',
                 borderRadius: '50%',
                 objectFit: 'cover',
                 border: '3px solid #FDEFD6',
@@ -396,8 +427,8 @@ const ProfilePage = () => {
                 position: 'absolute',
                 bottom: '2px',
                 right: '2px',
-                width: '30px',
-                height: '30px',
+                width: '28px',
+                height: '28px',
                 borderRadius: '50%',
                 background: '#FDEFD6',
                 color: '#731328',
@@ -410,7 +441,7 @@ const ProfilePage = () => {
               }}
               title="Tải ảnh mới từ máy tính"
             >
-              <Camera size={15} />
+              <Camera size={14} />
             </button>
             <input
               type="file"
@@ -424,7 +455,7 @@ const ProfilePage = () => {
           {/* User Bio Details */}
           <div style={{ flex: 1, minWidth: '220px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', marginBottom: '6px' }}>
-              <h1 style={{ fontSize: '24px', fontWeight: 900, fontFamily: 'var(--font-display)', margin: 0, color: '#FFFFFF' }}>
+              <h1 style={{ fontSize: '23px', fontWeight: 900, fontFamily: 'var(--font-display)', margin: 0, color: '#FFFFFF' }}>
                 {user?.name || 'Khách Hàng Thượng Hạng'}
               </h1>
               <span style={{
@@ -437,21 +468,21 @@ const ProfilePage = () => {
                 borderRadius: '12px',
                 letterSpacing: '0.5px'
               }}>
-                {user?.role === 'admin' ? 'Quản Trị Viên (Admin)' : user?.role === 'manager' ? 'Quản Lý Cửa Hàng' : 'Thành Viên VIP'}
+                {user?.role === 'admin' ? 'Quản Trị Viên (Admin)' : 'Thành Viên VIP'}
               </span>
             </div>
 
-            <p style={{ fontSize: '13px', opacity: 0.9, margin: '0 0 12px', color: '#FDEFD6' }}>
+            <p style={{ fontSize: '13px', opacity: 0.9, margin: '0 0 10px', color: '#FDEFD6' }}>
               {user?.email || 'locvt@solixgifts.vn'} • Thành viên thân thiết Solix Gifts
             </p>
 
-            <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap', fontSize: '12.5px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', background: 'rgba(255,255,255,0.12)', padding: '5px 12px', borderRadius: '10px' }}>
-                <Star size={14} style={{ color: '#FDE68A' }} />
+            <div style={{ display: 'flex', gap: '14px', flexWrap: 'wrap', fontSize: '12px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', background: 'rgba(255,255,255,0.12)', padding: '4px 10px', borderRadius: '8px' }}>
+                <Star size={13} style={{ color: '#FDE68A' }} />
                 <span>Hạng thành viên: <strong>VIP Gold</strong></span>
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', background: 'rgba(255,255,255,0.12)', padding: '5px 12px', borderRadius: '10px' }}>
-                <MapPin size={14} style={{ color: '#FDE68A' }} />
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', background: 'rgba(255,255,255,0.12)', padding: '4px 10px', borderRadius: '8px' }}>
+                <MapPin size={13} style={{ color: '#FDE68A' }} />
                 <span>Đã lưu vào CSDL: <strong>{addressList.length} địa chỉ</strong></span>
               </div>
             </div>
@@ -462,9 +493,9 @@ const ProfilePage = () => {
             <Link
               to="/orders/history"
               className="solix-btn-secondary"
-              style={{ background: '#FDEFD6', color: '#731328', fontWeight: 800, padding: '10px 18px' }}
+              style={{ background: '#FDEFD6', color: '#731328', fontWeight: 800, padding: '10px 18px', fontSize: '12.5px' }}
             >
-              <ShoppingBag size={16} /> Xem Đơn Hàng Của Tôi
+              <ShoppingBag size={15} /> Xem Đơn Hàng Của Tôi
             </Link>
           </div>
         </div>
@@ -485,12 +516,12 @@ const ProfilePage = () => {
           gap: '10px',
           marginBottom: '24px'
         }}>
-          {msg.type === 'success' ? <CheckCircle size={18} /> : msg.type === 'info' ? <Sparkles size={18} /> : <AlertCircle size={18} />}
+          {msg.type === 'success' ? <CheckCircle size={18} /> : <AlertCircle size={18} />}
           <span>{msg.text}</span>
         </div>
       )}
 
-      {/* Tab Navigation */}
+      {/* Tab Navigation Đồng Nhất */}
       <div className="solix-profile-tabs">
         <button
           type="button"
@@ -505,7 +536,7 @@ const ProfilePage = () => {
           onClick={() => setActiveTab('addresses')}
           className={`solix-tab-btn ${activeTab === 'addresses' ? 'active' : ''}`}
         >
-          <MapPin size={16} /> Sổ Địa Chỉ Nhận Hàng ({addressList.length})
+          <MapPin size={16} /> Địa Chỉ Nhận Hàng ({addressList.length})
         </button>
 
         <button
@@ -517,16 +548,20 @@ const ProfilePage = () => {
         </button>
       </div>
 
-      {/* TAB 1: THÔNG TIN CÁ NHÂN */}
+      {/* =========================================================================
+          TAB 1: THÔNG TIN CÁ NHÂN (FORM TRẮNG - 6 MỤC CHIA 3 HÀNG, MỖI BÊN 3 CÁI)
+          ========================================================================= */}
       {activeTab === 'profile' && (
         <div className="solix-card max-w-3xl" style={{ marginBottom: '40px' }}>
-          <h3 style={{ fontSize: '18px', fontWeight: 900, color: '#731328', margin: '0 0 16px', fontFamily: 'var(--font-display)', borderBottom: '1px solid #F3DCB7', paddingBottom: '10px' }}>
+          <h3 style={{ fontSize: '18px', fontWeight: 900, color: '#731328', margin: '0 0 20px', fontFamily: 'var(--font-display)', borderBottom: '1px solid #F3DCB7', paddingBottom: '12px' }}>
             Hồ Sơ Tài Khoản Của Bạn
           </h3>
 
           <form onSubmit={handleSaveProfile} className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="solix-field-group">
+            {/* Lưới 6 trường chia 3 hàng, mỗi bên 3 cái (2 cột cân xứng) */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
+              {/* Hàng 1 - Bên trái: Họ và tên */}
+              <div className="solix-field-group" style={{ margin: 0 }}>
                 <label className="solix-label">
                   <User size={13} /> Họ và tên của bạn *
                 </label>
@@ -540,7 +575,8 @@ const ProfilePage = () => {
                 />
               </div>
 
-              <div className="solix-field-group">
+              {/* Hàng 1 - Bên phải: Số điện thoại */}
+              <div className="solix-field-group" style={{ margin: 0 }}>
                 <label className="solix-label">
                   <Phone size={13} /> Số điện thoại liên hệ *
                 </label>
@@ -553,12 +589,11 @@ const ProfilePage = () => {
                   className="solix-input"
                 />
               </div>
-            </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="solix-field-group">
+              {/* Hàng 2 - Bên trái: Email đăng nhập */}
+              <div className="solix-field-group" style={{ margin: 0 }}>
                 <label className="solix-label">
-                  Email đăng nhập (Không thể thay đổi)
+                  Email đăng nhập (Cố định)
                 </label>
                 <input
                   type="email"
@@ -569,22 +604,22 @@ const ProfilePage = () => {
                 />
               </div>
 
-              <div className="solix-field-group">
+              {/* Hàng 2 - Bên phải: Vai trò hệ thống */}
+              <div className="solix-field-group" style={{ margin: 0 }}>
                 <label className="solix-label">
                   Vai trò trên hệ thống
                 </label>
                 <input
                   type="text"
                   disabled
-                  value={user?.role === 'admin' ? 'Quản trị viên (Toàn quyền quản lý)' : 'Khách hàng thành viên'}
+                  value={profileForm.role}
                   className="solix-input"
                   style={{ background: '#F8F3EA', color: '#6B4E54', fontWeight: 700 }}
                 />
               </div>
-            </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="solix-field-group">
+              {/* Hàng 3 - Bên trái: Giới tính */}
+              <div className="solix-field-group" style={{ margin: 0 }}>
                 <label className="solix-label">Giới tính</label>
                 <select
                   value={profileForm.gender}
@@ -597,7 +632,8 @@ const ProfilePage = () => {
                 </select>
               </div>
 
-              <div className="solix-field-group">
+              {/* Hàng 3 - Bên phải: Ngày sinh */}
+              <div className="solix-field-group" style={{ margin: 0 }}>
                 <label className="solix-label">Ngày sinh (Nhận quà tri ân sinh nhật)</label>
                 <input
                   type="date"
@@ -608,12 +644,12 @@ const ProfilePage = () => {
               </div>
             </div>
 
-            <div style={{ paddingTop: '10px' }}>
+            <div style={{ paddingTop: '14px', borderTop: '1px solid #F3DCB7' }}>
               <button
                 type="submit"
                 disabled={loading}
                 className="solix-btn-primary"
-                style={{ padding: '13px 28px' }}
+                style={{ padding: '12px 28px' }}
               >
                 <Save size={16} /> {loading ? 'Đang lưu...' : 'Lưu Thay Đổi Thông Tin'}
               </button>
@@ -622,303 +658,284 @@ const ProfilePage = () => {
         </div>
       )}
 
-      {/* TAB 2: SỔ ĐỊA CHỈ NHẬN HÀNG */}
+      {/* =========================================================================
+          TAB 2: ĐỊA CHỈ NHẬN HÀNG (FORM TRẮNG ĐỒNG NHẤT 100% VỚI THÔNG TIN & ĐỔI MK)
+          ========================================================================= */}
       {activeTab === 'addresses' && (
-        <div className="max-w-4xl space-y-6" style={{ marginBottom: '40px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
+        <div className="solix-card max-w-3xl" style={{ marginBottom: '40px' }}>
+          {/* Header Tiêu Đề Đã Đổi Tên Thành "Địa chỉ nhận hàng" */}
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '14px', borderBottom: '1px solid #F3DCB7', paddingBottom: '16px', marginBottom: '24px' }}>
             <div>
-              <h3 style={{ fontSize: '19px', fontWeight: 900, color: '#731328', margin: '0 0 4px', fontFamily: 'var(--font-display)' }}>
-                Sổ Địa Chỉ Giao Nhận Quà Tặng
+              <h3 style={{ fontSize: '18px', fontWeight: 900, color: '#731328', margin: '0 0 4px', fontFamily: 'var(--font-display)' }}>
+                Địa Chỉ Nhận Hàng
               </h3>
-              <p style={{ fontSize: '13px', color: '#6B4E54', margin: 0 }}>
-                Các địa chỉ được lưu vĩnh viễn vào cơ sở dữ liệu để tự động điền nhanh chóng khi bạn đặt mua quà Tết.
+              <p style={{ fontSize: '12.5px', color: '#6B4E54', margin: 0 }}>
+                Lưu vào cơ sở dữ liệu để tự động điền khi thanh toán đơn quà tặng.
               </p>
             </div>
+
+            {/* Nút "+ Thêm Địa Chỉ Mới" đã được tách khoảng cách thoáng đãng, không bị dính vào form */}
             <button
               type="button"
-              onClick={handleOpenAddAddress}
-              className="solix-btn-primary"
-              style={{ padding: '10px 20px', fontSize: '13px' }}
+              onClick={handleStartAddNewAddress}
+              className={isAddingNewAddress ? 'solix-btn-secondary' : 'solix-btn-primary'}
+              style={{ padding: '9px 18px', fontSize: '13px' }}
             >
-              <Plus size={16} /> Thêm Địa Chỉ Mới
+              <Plus size={15} /> Thêm Địa Chỉ Mới
             </button>
           </div>
 
-          {/* Grid các địa chỉ đã lưu trong CSDL */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {addressList.map((addr, idx) => {
-              const addressId = addr._id || addr.id || `addr-${idx}`;
-              return (
-                <div
-                  key={addressId}
-                  className="solix-card"
-                  style={{
-                    position: 'relative',
-                    border: addr.isDefault ? '2px solid #731328' : '1.5px solid #F3DCB7',
-                    background: addr.isDefault ? '#FFFDF8' : '#FFFFFF',
-                    padding: '20px'
-                  }}
-                >
-                  {/* Header card */}
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      {addr.tag === 'home' ? <Home size={16} style={{ color: '#731328' }} /> : <Building size={16} style={{ color: '#731328' }} />}
-                      <strong style={{ fontSize: '14.5px', color: '#2A1016' }}>{addr.label || 'Địa chỉ nhận'}</strong>
-                    </div>
-
-                    {addr.isDefault && (
-                      <span style={{
-                        fontSize: '11px',
-                        fontWeight: 800,
-                        background: '#FDEFD6',
-                        color: '#731328',
-                        padding: '2px 8px',
+          {/* Dải Thẻ Chọn Địa Chỉ (Tabs Nhỏ) Giúp Người Dùng Chuyển Nhanh Giữa Các Địa Chỉ Đã Lưu */}
+          {addressList.length > 0 && (
+            <div style={{ marginBottom: '24px' }}>
+              <label className="solix-label" style={{ marginBottom: '8px' }}>
+                Chọn địa chỉ cần xem hoặc chỉnh sửa:
+              </label>
+              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                {addressList.map((addr, idx) => {
+                  const isCurrent = !isAddingNewAddress && selectedAddressIndex === idx;
+                  return (
+                    <button
+                      key={addr._id || addr.id || idx}
+                      type="button"
+                      onClick={() => handleSelectAddressTab(idx)}
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                        padding: '8px 14px',
                         borderRadius: '12px',
-                        border: '1px solid #E8D2B4'
-                      }}>
-                        ★ Mặc Định
-                      </span>
-                    )}
-                  </div>
-
-                  {/* Recipient info */}
-                  <div style={{ fontSize: '13.5px', color: '#2A1016', marginBottom: '6px' }}>
-                    <strong>{addr.recipientName}</strong> • <span style={{ color: '#731328', fontWeight: 600 }}>{addr.phone}</span>
-                  </div>
-
-                  {/* Full address */}
-                  <div style={{ fontSize: '13px', color: '#6B4E54', lineHeight: 1.5, marginBottom: '8px' }}>
-                    {[addr.streetAddress, addr.ward, addr.district, addr.province].filter(Boolean).join(', ')}
-                  </div>
-
-                  {addr.note && (
-                    <div style={{ fontSize: '11.5px', color: '#8C5963', fontStyle: 'italic', marginBottom: '14px', background: '#FFF9ED', padding: '6px 10px', borderRadius: '8px' }}>
-                      Ghi chú: {addr.note}
-                    </div>
-                  )}
-
-                  {/* Actions */}
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderTop: '1px solid #F3DCB7', paddingTop: '12px', marginTop: '12px' }}>
-                    {!addr.isDefault ? (
-                      <button
-                        type="button"
-                        onClick={() => handleSetDefaultAddress(addressId)}
-                        disabled={loading}
-                        style={{ background: 'none', border: 'none', color: '#731328', fontSize: '12px', fontWeight: 700, cursor: 'pointer', padding: 0 }}
-                      >
-                        Đặt làm mặc định
-                      </button>
-                    ) : (
-                      <span style={{ fontSize: '12px', color: '#15803D', fontWeight: 700 }}>✓ Địa chỉ ưu tiên</span>
-                    )}
-
-                    <div style={{ display: 'flex', gap: '8px' }}>
-                      <button
-                        type="button"
-                        onClick={() => handleOpenEditAddress(addr)}
-                        style={{ background: 'none', border: 'none', color: '#0284C7', cursor: 'pointer', padding: '4px', display: 'flex', alignItems: 'center', gap: '4px', fontSize: '12px', fontWeight: 600 }}
-                      >
-                        <Edit3 size={14} /> Sửa
-                      </button>
-                      {addressList.length > 1 && (
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteAddress(addressId)}
-                          disabled={loading}
-                          style={{ background: 'none', border: 'none', color: '#BE123C', cursor: 'pointer', padding: '4px', display: 'flex', alignItems: 'center', gap: '4px', fontSize: '12px', fontWeight: 600 }}
-                        >
-                          <Trash2 size={14} /> Xóa
-                        </button>
+                        fontSize: '12.5px',
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                        transition: 'all 0.15s ease',
+                        border: isCurrent ? '2px solid #731328' : '1.5px solid #E8D2B4',
+                        background: isCurrent ? '#FFF5E6' : '#FFFDF9',
+                        color: isCurrent ? '#731328' : '#6B4E54',
+                        boxShadow: isCurrent ? '0 3px 10px rgba(115,19,40,0.1)' : 'none'
+                      }}
+                    >
+                      {addr.tag === 'home' ? <Home size={13} /> : <Building size={13} />}
+                      <span>{addr.label || `Địa chỉ ${idx + 1}`}</span>
+                      {addr.isDefault && (
+                        <span style={{ fontSize: '10px', background: '#731328', color: '#FDEFD6', padding: '1px 6px', borderRadius: '8px', fontWeight: 800 }}>
+                          Mặc định
+                        </span>
                       )}
-                    </div>
+                    </button>
+                  );
+                })}
+
+                {isAddingNewAddress && (
+                  <div style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    padding: '8px 14px',
+                    borderRadius: '12px',
+                    fontSize: '12.5px',
+                    fontWeight: 800,
+                    border: '2px dashed #731328',
+                    background: '#FEF3C7',
+                    color: '#731328'
+                  }}>
+                    <Plus size={14} /> Đang nhập địa chỉ mới...
                   </div>
-                </div>
-              );
-            })}
-          </div>
-
-          {/* MODAL THÊM / SỬA ĐỊA CHỈ VỚI THANH CUỘN LỌT THỎM & DROPDOWN QUẬN HUYỆN */}
-          {showAddressModal && (
-            <div className="solix-modal-backdrop" onClick={(e) => { if (e.target === e.currentTarget) setShowAddressModal(false); }}>
-              <div className="solix-modal-dialog">
-                {/* Modal Header cố định ở trên */}
-                <div className="solix-modal-header">
-                  <h3 style={{ fontSize: '18px', fontWeight: 900, color: '#731328', margin: 0, fontFamily: 'var(--font-display)' }}>
-                    {editingAddressId ? 'Cập Nhật Địa Chỉ Nhận Quà' : 'Thêm Địa Chỉ Nhận Hàng Mới'}
-                  </h3>
-                  <button
-                    type="button"
-                    onClick={() => setShowAddressModal(false)}
-                    style={{ background: 'none', border: 'none', fontSize: '18px', color: '#8C5963', cursor: 'pointer', padding: '4px 8px' }}
-                  >
-                    ✕
-                  </button>
-                </div>
-
-                {/* Modal Body cuộn mượt mà với thanh trượt cách xa góc bo */}
-                <div className="solix-modal-body">
-                  <form id="address-form-modal" onSubmit={handleSaveAddressForm} className="space-y-4">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div className="solix-field-group">
-                        <label className="solix-label">Tên người nhận quà *</label>
-                        <input
-                          type="text"
-                          required
-                          placeholder="VD: Vũ Tiến Lộc"
-                          value={addressForm.recipientName}
-                          onChange={(e) => setAddressForm({ ...addressForm, recipientName: e.target.value })}
-                          className="solix-input"
-                        />
-                      </div>
-
-                      <div className="solix-field-group">
-                        <label className="solix-label">Số điện thoại người nhận *</label>
-                        <input
-                          type="tel"
-                          required
-                          placeholder="VD: 0988 888 888"
-                          value={addressForm.phone}
-                          onChange={(e) => setAddressForm({ ...addressForm, phone: e.target.value })}
-                          className="solix-input"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div className="solix-field-group">
-                        <label className="solix-label">Tên nhãn địa chỉ (Gợi nhớ)</label>
-                        <input
-                          type="text"
-                          placeholder="VD: Nhà riêng, Công ty, Biệt thự..."
-                          value={addressForm.label}
-                          onChange={(e) => setAddressForm({ ...addressForm, label: e.target.value })}
-                          className="solix-input"
-                        />
-                      </div>
-
-                      <div className="solix-field-group">
-                        <label className="solix-label">Loại địa điểm</label>
-                        <select
-                          value={addressForm.tag}
-                          onChange={(e) => setAddressForm({ ...addressForm, tag: e.target.value })}
-                          className="solix-select"
-                        >
-                          <option value="home">Nhà riêng / Căn hộ</option>
-                          <option value="office">Văn phòng / Công ty</option>
-                          <option value="other">Khác</option>
-                        </select>
-                      </div>
-                    </div>
-
-                    {/* HÀNG CHỌN TỈNH THÀNH - QUẬN HUYỆN - PHƯỜNG XÃ CHUẨN MENU SELECT */}
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                      <div className="solix-field-group">
-                        <label className="solix-label">Tỉnh / Thành phố *</label>
-                        <select
-                          value={addressForm.province}
-                          onChange={(e) => handleProvinceChange(e.target.value)}
-                          className="solix-select"
-                        >
-                          {PROVINCE_NAMES.map((prov) => (
-                            <option key={prov} value={prov}>{prov}</option>
-                          ))}
-                        </select>
-                      </div>
-
-                      <div className="solix-field-group">
-                        <label className="solix-label">Quận / Huyện *</label>
-                        <select
-                          value={addressForm.district}
-                          onChange={(e) => handleDistrictChange(e.target.value)}
-                          className="solix-select"
-                        >
-                          {getDistrictsByProvince(addressForm.province).map((dist) => (
-                            <option key={dist} value={dist}>{dist}</option>
-                          ))}
-                        </select>
-                      </div>
-
-                      <div className="solix-field-group">
-                        <label className="solix-label">Phường / Xã</label>
-                        <select
-                          value={addressForm.ward}
-                          onChange={(e) => setAddressForm({ ...addressForm, ward: e.target.value })}
-                          className="solix-select"
-                        >
-                          {getWardsByDistrict(addressForm.province, addressForm.district).map((w) => (
-                            <option key={w} value={w}>{w}</option>
-                          ))}
-                        </select>
-                      </div>
-                    </div>
-
-                    <div className="solix-field-group">
-                      <label className="solix-label">Số nhà, ngõ/ngách, tên đường chi tiết *</label>
-                      <input
-                        type="text"
-                        required
-                        placeholder="VD: Số 18 Phố Tràng Tiền, Tòa nhà Indochina"
-                        value={addressForm.streetAddress}
-                        onChange={(e) => setAddressForm({ ...addressForm, streetAddress: e.target.value })}
-                        className="solix-input"
-                      />
-                    </div>
-
-                    <div className="solix-field-group">
-                      <label className="solix-label">Ghi chú giao quà tặng</label>
-                      <input
-                        type="text"
-                        placeholder="VD: Bấm chuông tầng 2, gọi trước khi đến 15 phút"
-                        value={addressForm.note}
-                        onChange={(e) => setAddressForm({ ...addressForm, note: e.target.value })}
-                        className="solix-input"
-                      />
-                    </div>
-
-                    <div style={{ paddingTop: '6px' }}>
-                      <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', fontWeight: 600, color: '#731328', cursor: 'pointer' }}>
-                        <input
-                          type="checkbox"
-                          checked={addressForm.isDefault}
-                          onChange={(e) => setAddressForm({ ...addressForm, isDefault: e.target.checked })}
-                          style={{ width: '16px', height: '16px', accentColor: '#731328' }}
-                        />
-                        Đặt làm địa chỉ nhận quà tặng mặc định
-                      </label>
-                    </div>
-                  </form>
-                </div>
-
-                {/* Modal Footer cố định ở dưới */}
-                <div className="solix-modal-footer">
-                  <button
-                    type="button"
-                    onClick={() => setShowAddressModal(false)}
-                    className="solix-btn-outline"
-                    style={{ padding: '9px 18px', fontSize: '13px' }}
-                  >
-                    Hủy bỏ
-                  </button>
-                  <button
-                    type="submit"
-                    form="address-form-modal"
-                    disabled={loading}
-                    className="solix-btn-primary"
-                    style={{ padding: '9px 24px', fontSize: '13px' }}
-                  >
-                    {loading ? 'Đang lưu vào CSDL...' : 'Lưu Vào Cơ Sở Dữ Liệu'}
-                  </button>
-                </div>
+                )}
               </div>
             </div>
           )}
+
+          {/* Form Nhập Địa Chỉ Trên Nền Card Trắng Đồng Nhất Hoàn Toàn Với Tab 1 & Tab 3 */}
+          <form onSubmit={handleSaveAddressForm} className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
+              <div className="solix-field-group" style={{ margin: 0 }}>
+                <label className="solix-label">Tên người nhận quà *</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="VD: Vũ Tiến Lộc"
+                  value={addressForm.recipientName}
+                  onChange={(e) => setAddressForm({ ...addressForm, recipientName: e.target.value })}
+                  className="solix-input"
+                />
+              </div>
+
+              <div className="solix-field-group" style={{ margin: 0 }}>
+                <label className="solix-label">Số điện thoại người nhận *</label>
+                <input
+                  type="tel"
+                  required
+                  placeholder="VD: 0988 888 888"
+                  value={addressForm.phone}
+                  onChange={(e) => setAddressForm({ ...addressForm, phone: e.target.value })}
+                  className="solix-input"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
+              <div className="solix-field-group" style={{ margin: 0 }}>
+                <label className="solix-label">Tên nhãn địa chỉ (Gợi nhớ)</label>
+                <input
+                  type="text"
+                  placeholder="VD: Nhà riêng, Văn phòng công ty, Biệt thự..."
+                  value={addressForm.label}
+                  onChange={(e) => setAddressForm({ ...addressForm, label: e.target.value })}
+                  className="solix-input"
+                />
+              </div>
+
+              <div className="solix-field-group" style={{ margin: 0 }}>
+                <label className="solix-label">Loại địa điểm</label>
+                <select
+                  value={addressForm.tag}
+                  onChange={(e) => setAddressForm({ ...addressForm, tag: e.target.value })}
+                  className="solix-select"
+                >
+                  <option value="home">Nhà riêng / Căn hộ 🏠</option>
+                  <option value="office">Văn phòng / Công ty 🏢</option>
+                  <option value="other">Khác 📍</option>
+                </select>
+              </div>
+            </div>
+
+            {/* Menu Dropdown Chọn Tỉnh/Thành - Quận/Huyện - Phường/Xã (Không phải nhập tay) */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="solix-field-group" style={{ margin: 0 }}>
+                <label className="solix-label">Tỉnh / Thành phố *</label>
+                <select
+                  value={addressForm.province}
+                  onChange={(e) => handleProvinceChange(e.target.value)}
+                  className="solix-select"
+                >
+                  {PROVINCE_NAMES.map((prov) => (
+                    <option key={prov} value={prov}>{prov}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="solix-field-group" style={{ margin: 0 }}>
+                <label className="solix-label">Quận / Huyện *</label>
+                <select
+                  value={addressForm.district}
+                  onChange={(e) => handleDistrictChange(e.target.value)}
+                  className="solix-select"
+                >
+                  {getDistrictsByProvince(addressForm.province).map((dist) => (
+                    <option key={dist} value={dist}>{dist}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="solix-field-group" style={{ margin: 0 }}>
+                <label className="solix-label">Phường / Xã</label>
+                <select
+                  value={addressForm.ward}
+                  onChange={(e) => setAddressForm({ ...addressForm, ward: e.target.value })}
+                  className="solix-select"
+                >
+                  {getWardsByDistrict(addressForm.province, addressForm.district).map((w) => (
+                    <option key={w} value={w}>{w}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div className="solix-field-group" style={{ margin: 0 }}>
+              <label className="solix-label">Số nhà, ngõ/ngách, tên đường chi tiết *</label>
+              <input
+                type="text"
+                required
+                placeholder="VD: Số 18 Phố Tràng Tiền, Tòa nhà Indochina"
+                value={addressForm.streetAddress}
+                onChange={(e) => setAddressForm({ ...addressForm, streetAddress: e.target.value })}
+                className="solix-input"
+              />
+            </div>
+
+            <div className="solix-field-group" style={{ margin: 0 }}>
+              <label className="solix-label">Ghi chú giao hàng</label>
+              <input
+                type="text"
+                placeholder="VD: Bấm chuông tầng 2, gửi bảo vệ nếu vắng mặt"
+                value={addressForm.note}
+                onChange={(e) => setAddressForm({ ...addressForm, note: e.target.value })}
+                className="solix-input"
+              />
+            </div>
+
+            {/* Checkbox đặt làm mặc định */}
+            <div style={{ paddingTop: '6px' }}>
+              <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', fontWeight: 600, color: '#731328', cursor: 'pointer' }}>
+                <input
+                  type="checkbox"
+                  checked={addressForm.isDefault}
+                  onChange={(e) => setAddressForm({ ...addressForm, isDefault: e.target.checked })}
+                  style={{ width: '16px', height: '16px', accentColor: '#731328' }}
+                />
+                Đặt làm địa chỉ nhận quà tặng mặc định
+              </label>
+            </div>
+
+            {/* Hàng Nút Bấm Lưu & Xóa Được Tách Biệt Rõ Ràng */}
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px', paddingTop: '16px', borderTop: '1px solid #F3DCB7' }}>
+              <div style={{ display: 'flex', gap: '10px' }}>
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="solix-btn-primary"
+                  style={{ padding: '12px 28px' }}
+                >
+                  <Save size={16} /> {loading ? 'Đang lưu vào CSDL...' : isAddingNewAddress ? 'Lưu Địa Chỉ Mới Vào CSDL' : 'Lưu Thay Đổi Địa Chỉ'}
+                </button>
+
+                {!isAddingNewAddress && !addressForm.isDefault && (
+                  <button
+                    type="button"
+                    onClick={handleSetCurrentAddressAsDefault}
+                    disabled={loading}
+                    className="solix-btn-secondary"
+                    style={{ padding: '11px 18px', fontSize: '13px' }}
+                  >
+                    ★ Đặt Làm Mặc Định
+                  </button>
+                )}
+              </div>
+
+              {!isAddingNewAddress && addressList.length > 1 && (
+                <button
+                  type="button"
+                  onClick={handleDeleteCurrentAddress}
+                  disabled={loading}
+                  style={{
+                    background: 'none',
+                    border: '1.5px solid #FECDD3',
+                    color: '#BE123C',
+                    padding: '10px 16px',
+                    borderRadius: '12px',
+                    fontSize: '12.5px',
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '6px'
+                  }}
+                >
+                  <Trash2 size={15} /> Xóa Địa Chỉ Này
+                </button>
+              )}
+            </div>
+          </form>
         </div>
       )}
 
-      {/* TAB 3: BẢO MẬT & MẬT KHẨU */}
+      {/* =========================================================================
+          TAB 3: BẢO MẬT & MẬT KHẨU (FORM TRẮNG ĐỒNG NHẤT)
+          ========================================================================= */}
       {activeTab === 'security' && (
-        <div className="solix-card max-w-2xl" style={{ marginBottom: '40px' }}>
-          <h3 style={{ fontSize: '18px', fontWeight: 900, color: '#731328', margin: '0 0 16px', fontFamily: 'var(--font-display)', borderBottom: '1px solid #F3DCB7', paddingBottom: '10px' }}>
+        <div className="solix-card max-w-3xl" style={{ marginBottom: '40px' }}>
+          <h3 style={{ fontSize: '18px', fontWeight: 900, color: '#731328', margin: '0 0 16px', fontFamily: 'var(--font-display)', borderBottom: '1px solid #F3DCB7', paddingBottom: '12px' }}>
             Đổi Mật Khẩu Đăng Nhập
           </h3>
 
@@ -949,36 +966,38 @@ const ProfilePage = () => {
               </div>
             </div>
 
-            <div className="solix-field-group">
-              <label className="solix-label">Mật khẩu mới (Tối thiểu 6 ký tự) *</label>
-              <input
-                type={showPasswords ? 'text' : 'password'}
-                required
-                placeholder="Nhập mật khẩu mới..."
-                value={securityForm.newPassword}
-                onChange={(e) => setSecurityForm({ ...securityForm, newPassword: e.target.value })}
-                className="solix-input"
-              />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="solix-field-group">
+                <label className="solix-label">Mật khẩu mới (Tối thiểu 6 ký tự) *</label>
+                <input
+                  type={showPasswords ? 'text' : 'password'}
+                  required
+                  placeholder="Nhập mật khẩu mới..."
+                  value={securityForm.newPassword}
+                  onChange={(e) => setSecurityForm({ ...securityForm, newPassword: e.target.value })}
+                  className="solix-input"
+                />
+              </div>
+
+              <div className="solix-field-group">
+                <label className="solix-label">Xác nhận mật khẩu mới *</label>
+                <input
+                  type={showPasswords ? 'text' : 'password'}
+                  required
+                  placeholder="Nhập lại mật khẩu mới..."
+                  value={securityForm.confirmPassword}
+                  onChange={(e) => setSecurityForm({ ...securityForm, confirmPassword: e.target.value })}
+                  className="solix-input"
+                />
+              </div>
             </div>
 
-            <div className="solix-field-group">
-              <label className="solix-label">Xác nhận mật khẩu mới *</label>
-              <input
-                type={showPasswords ? 'text' : 'password'}
-                required
-                placeholder="Nhập lại mật khẩu mới..."
-                value={securityForm.confirmPassword}
-                onChange={(e) => setSecurityForm({ ...securityForm, confirmPassword: e.target.value })}
-                className="solix-input"
-              />
-            </div>
-
-            <div style={{ paddingTop: '10px' }}>
+            <div style={{ paddingTop: '14px', borderTop: '1px solid #F3DCB7' }}>
               <button
                 type="submit"
                 disabled={loading}
                 className="solix-btn-primary"
-                style={{ padding: '13px 28px' }}
+                style={{ padding: '12px 28px' }}
               >
                 <Lock size={16} /> {loading ? 'Đang cập nhật...' : 'Cập Nhật Mật Khẩu Mới'}
               </button>
