@@ -1,8 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import {
   Search, ShoppingBag, Phone, User, LogOut,
-  Gift, Package, Wine, Award, Sparkles, Crown, Building2, ChevronDown
+  Gift, Package, Wine, Award, Sparkles, Crown, Building2, ChevronDown,
+  LayoutDashboard, Shield
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { useCart } from '../../hooks/useCart';
@@ -35,8 +36,21 @@ const StoreHeader = () => {
   const [keyword, setKeyword] = useState('');
   const [categories, setCategories] = useState(DEFAULT_CATEGORIES);
   const [subCatsMap, setSubCatsMap] = useState({});
+  const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+  const userMenuRef = useRef(null);
 
   const isStaffOrAdmin = user && ['admin', 'manager', 'staff'].includes(user.role);
+  const adminUrl = user?.role === 'admin' ? '/admin' : user?.role === 'manager' ? '/manager' : '/staff';
+
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (userMenuRef.current && !userMenuRef.current.contains(e.target)) {
+        setIsUserMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   useEffect(() => {
     productApi.getCategories()
@@ -100,23 +114,34 @@ const StoreHeader = () => {
             </button>
           </form>
 
-          {/* BÊN PHẢI: Hotline, Giỏ Hàng, Đăng Nhập / Đăng Ký */}
-          <div className="header-right-actions">
+          {/* BÊN PHẢI: Hotline, Giỏ Hàng, Tài khoản / Đăng Nhập (NẰM NGANG 1 DÒNG) */}
+          <div className="header-right-actions" style={{ display: 'flex', alignItems: 'center', gap: '16px', flexShrink: 0 }}>
             {/* Hotline 24/7 */}
-            <a href="tel:1900888999" className="header-hotline-btn">
-              <div className="hotline-icon-wrap">
+            <a href="tel:1900888999" className="header-hotline-btn" style={{ display: 'flex', alignItems: 'center', gap: '8px', textDecoration: 'none', color: '#FDEFD6', flexShrink: 0 }}>
+              <div style={{
+                width: '32px',
+                height: '32px',
+                borderRadius: '50%',
+                background: 'rgba(253, 239, 214, 0.15)',
+                border: '1px solid rgba(253, 239, 214, 0.3)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: '#FDEFD6',
+                flexShrink: 0
+              }}>
                 <Phone className="w-4 h-4" />
               </div>
-              <div className="hotline-text">
-                <span className="hotline-label">Hotline 24/7</span>
-                <span className="hotline-number">1900 888 999</span>
+              <div style={{ display: 'flex', flexDirection: 'column' }} className="hidden lg:flex">
+                <span style={{ fontSize: '9.5px', textTransform: 'uppercase', letterSpacing: '0.5px', opacity: 0.8, lineHeight: 1.1 }}>Hotline 24/7</span>
+                <span style={{ fontSize: '13px', fontWeight: 800, color: '#FDEFD6', lineHeight: 1.2 }}>1900 888 999</span>
               </div>
             </a>
 
             {/* Giỏ Hàng */}
-            <Link to="/cart" className="header-cart-btn">
+            <Link to="/cart" className="header-cart-btn" style={{ flexShrink: 0 }}>
               <div className="relative flex items-center">
-                <ShoppingBag className="w-5 h-5" />
+                <ShoppingBag className="w-4 h-4" />
                 {totalItems > 0 && (
                   <span className="cart-badge-count">{totalItems}</span>
                 )}
@@ -124,20 +149,199 @@ const StoreHeader = () => {
               <span className="cart-btn-label">Giỏ hàng</span>
             </Link>
 
-            {/* Đăng Nhập / Đăng Ký (Chữ không dùng icon theo yêu cầu) */}
+            {/* Đăng Nhập / Dropdown Avatar Người Dùng */}
             {user ? (
-              <div className="header-auth-user">
-                <Link to="/profile" className="auth-user-name">
-                  <User className="w-4 h-4 inline mr-1" />
-                  <span>{user.name}</span>
-                </Link>
+              <div className="relative" ref={userMenuRef} style={{ flexShrink: 0 }}>
                 <button
-                  onClick={logout}
-                  title="Đăng xuất"
-                  className="auth-logout-btn"
+                  type="button"
+                  onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                    background: 'rgba(253, 239, 214, 0.15)',
+                    border: '1px solid rgba(253, 239, 214, 0.35)',
+                    borderRadius: '9999px',
+                    padding: '4px 12px 4px 5px',
+                    color: '#FDEFD6',
+                    cursor: 'pointer',
+                    transition: 'all 0.2s ease',
+                    outline: 'none'
+                  }}
+                  onMouseEnter={(e) => e.currentTarget.style.background = 'rgba(253, 239, 214, 0.25)'}
+                  onMouseLeave={(e) => e.currentTarget.style.background = 'rgba(253, 239, 214, 0.15)'}
                 >
-                  <LogOut className="w-4 h-4" />
+                  {user.avatar ? (
+                    <img
+                      src={user.avatar}
+                      alt={user.name}
+                      style={{ width: '28px', height: '28px', borderRadius: '50%', objectFit: 'cover' }}
+                    />
+                  ) : (
+                    <div style={{
+                      width: '28px',
+                      height: '28px',
+                      borderRadius: '50%',
+                      background: '#FDEFD6',
+                      color: '#731328',
+                      fontWeight: 800,
+                      fontSize: '12px',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      flexShrink: 0
+                    }}>
+                      {user.name ? user.name.charAt(0).toUpperCase() : 'U'}
+                    </div>
+                  )}
+                  <span style={{ fontSize: '13px', fontWeight: 700, maxWidth: '130px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    {user.name}
+                  </span>
+                  <ChevronDown size={13} style={{ opacity: 0.8 }} />
                 </button>
+
+                {/* Floating Avatar Dropdown Menu */}
+                {isUserMenuOpen && (
+                  <div
+                    style={{
+                      position: 'absolute',
+                      top: 'calc(100% + 8px)',
+                      right: 0,
+                      width: '230px',
+                      background: '#FFFFFF',
+                      borderRadius: '12px',
+                      boxShadow: '0 12px 30px rgba(42, 16, 22, 0.22)',
+                      border: '1px solid #F3DCB7',
+                      padding: '6px',
+                      zIndex: 99999,
+                      animation: 'fadeIn 0.15s ease-out'
+                    }}
+                  >
+                    {/* Header: User Info */}
+                    <div style={{ padding: '10px 12px', borderBottom: '1px solid #F1F5F9' }}>
+                      <div style={{ fontSize: '13.5px', fontWeight: 800, color: '#1E293B', lineHeight: '1.3' }}>
+                        {user.name}
+                      </div>
+                      <div style={{ fontSize: '11px', color: '#64748B', marginTop: '2px', wordBreak: 'break-all' }}>
+                        {user.email || 'locvt@solixgifts.vn'}
+                      </div>
+                      <div style={{ marginTop: '6px' }}>
+                        <span style={{
+                          display: 'inline-block',
+                          padding: '2px 8px',
+                          borderRadius: '12px',
+                          fontSize: '10px',
+                          fontWeight: 700,
+                          background: isStaffOrAdmin ? '#EFF6FF' : '#F1F5F9',
+                          color: isStaffOrAdmin ? '#1D4ED8' : '#475569',
+                          border: isStaffOrAdmin ? '1px solid #BFDBFE' : '1px solid #E2E8F0'
+                        }}>
+                          {user.role === 'admin' ? 'Quản trị viên (Admin)' : user.role === 'manager' ? 'Quản lý cửa hàng' : user.role === 'staff' ? 'Nhân viên hỗ trợ' : 'Khách hàng'}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Links */}
+                    <div style={{ padding: '4px 0' }}>
+                      {/* NÚT TRANG QUẢN TRỊ HIỂN THỊ KHI BẤM VÀO AVATAR */}
+                      {isStaffOrAdmin && (
+                        <Link
+                          to={adminUrl}
+                          onClick={() => setIsUserMenuOpen(false)}
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '10px',
+                            padding: '9px 12px',
+                            borderRadius: '8px',
+                            fontSize: '13px',
+                            fontWeight: 700,
+                            color: '#1E40AF',
+                            background: '#EFF6FF',
+                            textDecoration: 'none',
+                            marginBottom: '4px',
+                            border: '1px solid #DBEAFE'
+                          }}
+                        >
+                          <Building2 size={16} color="#2563EB" />
+                          <span>Trang Quản Trị</span>
+                        </Link>
+                      )}
+
+                      <Link
+                        to="/profile"
+                        onClick={() => setIsUserMenuOpen(false)}
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '10px',
+                          padding: '8px 12px',
+                          borderRadius: '8px',
+                          fontSize: '12.5px',
+                          fontWeight: 600,
+                          color: '#334155',
+                          textDecoration: 'none',
+                          transition: 'background 0.15s ease'
+                        }}
+                        onMouseEnter={(e) => e.currentTarget.style.background = '#F8FAFC'}
+                        onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
+                      >
+                        <User size={15} color="#64748B" />
+                        <span>Thông tin tài khoản</span>
+                      </Link>
+
+                      <Link
+                        to="/orders/history"
+                        onClick={() => setIsUserMenuOpen(false)}
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '10px',
+                          padding: '8px 12px',
+                          borderRadius: '8px',
+                          fontSize: '12.5px',
+                          fontWeight: 600,
+                          color: '#334155',
+                          textDecoration: 'none',
+                          transition: 'background 0.15s ease'
+                        }}
+                        onMouseEnter={(e) => e.currentTarget.style.background = '#F8FAFC'}
+                        onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
+                      >
+                        <ShoppingBag size={15} color="#64748B" />
+                        <span>Đơn hàng của tôi</span>
+                      </Link>
+                    </div>
+
+                    {/* Logout */}
+                    <div style={{ borderTop: '1px solid #F1F5F9', paddingTop: '4px', marginTop: '2px' }}>
+                      <button
+                        type="button"
+                        onClick={() => { setIsUserMenuOpen(false); logout(); }}
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '10px',
+                          width: '100%',
+                          padding: '8px 12px',
+                          borderRadius: '8px',
+                          fontSize: '12.5px',
+                          fontWeight: 600,
+                          color: '#DC2626',
+                          background: 'transparent',
+                          border: 'none',
+                          cursor: 'pointer',
+                          textAlign: 'left'
+                        }}
+                        onMouseEnter={(e) => e.currentTarget.style.background = '#FEF2F2'}
+                        onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
+                      >
+                        <LogOut size={15} />
+                        <span>Đăng xuất</span>
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
             ) : (
               <div className="header-auth-links">
@@ -227,16 +431,6 @@ const StoreHeader = () => {
           >
             Đơn của tôi
           </Link>
-
-          {isStaffOrAdmin && (
-            <Link
-              to={user.role === 'admin' ? '/admin' : user.role === 'manager' ? '/manager' : '/staff'}
-              className="nav-menu-link admin-nav-link inline-flex items-center gap-1.5"
-            >
-              <Building2 className="w-4 h-4" />
-              <span>Trang Quản Trị</span>
-            </Link>
-          )}
         </div>
       </nav>
     </header>

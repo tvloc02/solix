@@ -147,11 +147,13 @@
 }
 
 /* BÊN PHẢI: Hotline, Giỏ Hàng, Đăng Nhập, Đăng Ký */
+.header-right-actions,
 .header-right-group {
   display: flex;
   align-items: center;
   gap: 16px;
   flex-shrink: 0;
+  white-space: nowrap;
 }
 
 /* Hotline */
