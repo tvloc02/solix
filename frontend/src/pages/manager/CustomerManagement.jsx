@@ -1,0 +1,792 @@
+import React, { useState, useEffect } from 'react';
+import { userApi } from '../../api/user.api';
+import PageHeader, { PageHeaderButton } from '../../components/common/PageHeader';
+import ActionButton from '../../components/common/ActionButton';
+import Modal from '../../components/common/Modal';
+import Input from '../../components/common/Input';
+import Button from '../../components/common/Button';
+import ConfirmDialog from '../../components/common/ConfirmDialog';
+import Loading from '../../components/common/Loading';
+import { formatDate } from '../../utils/formatDate';
+import {
+  UserCheck, Plus, Edit, Trash2, Eye, Lock, Unlock,
+  Search, FileText, Download, Upload, Lightbulb,
+  Check, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight,
+  Phone, Mail, MapPin, Calendar, Clock, ShoppingBag
+} from 'lucide-react';
+
+const CustomerManagement = () => {
+  const [customers, setCustomers] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [detailModalOpen, setDetailModalOpen] = useState(false);
+  const [selectedCustomer, setSelectedCustomer] = useState(null);
+  const [deleteId, setDeleteId] = useState(null);
+  const [editingCustomer, setEditingCustomer] = useState(null);
+
+  // Filters & Search & Selection
+  const [searchTerm, setSearchTerm] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [selectedIds, setSelectedIds] = useState([]);
+
+  // Pagination
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const [totalCount, setTotalCount] = useState(0);
+
+  // Form state
+  const [form, setForm] = useState({
+    name: '',
+    email: '',
+    password: '',
+    role: 'customer',
+    status: 'active',
+    phone: '',
+    address: ''
+  });
+
+  const fetchCustomers = async () => {
+    setLoading(true);
+    try {
+      const params = {
+        role: 'customer',
+        page: currentPage,
+        limit: pageSize,
+        search: searchTerm || undefined,
+        status: statusFilter !== 'all' ? statusFilter : undefined
+      };
+      const res = await userApi.getUsers(params);
+      const items = res.data?.items || [];
+      setCustomers(items);
+      setTotalCount(res.data?.total || items.length);
+    } catch (err) {
+      console.error('Lỗi khi tải danh sách khách hàng:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchCustomers();
+  }, [currentPage, pageSize, statusFilter]);
+
+  // Debounce search
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setCurrentPage(1);
+      fetchCustomers();
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [searchTerm]);
+
+  const handleOpenCreate = () => {
+    setEditingCustomer(null);
+    setForm({
+      name: '',
+      email: '',
+      password: '',
+      role: 'customer',
+      status: 'active',
+      phone: '',
+      address: ''
+    });
+    setModalOpen(true);
+  };
+
+  const handleOpenEdit = (c) => {
+    setEditingCustomer(c);
+    setForm({
+      name: c.name || '',
+      email: c.email || '',
+      password: '',
+      role: 'customer',
+      status: c.status || 'active',
+      phone: c.phone || '',
+      address: c.address || ''
+    });
+    setModalOpen(true);
+  };
+
+  const handleViewDetail = (c) => {
+    setSelectedCustomer(c);
+    setDetailModalOpen(true);
+  };
+
+  const handleSave = async (e) => {
+    e.preventDefault();
+    try {
+      if (editingCustomer) {
+        const updateData = { ...form };
+        if (!updateData.password) delete updateData.password;
+        await userApi.update(editingCustomer._id, updateData);
+      } else {
+        await userApi.create(form);
+      }
+      setModalOpen(false);
+      fetchCustomers();
+    } catch (err) {
+      alert(err.message || 'Lưu khách hàng thất bại');
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!deleteId) return;
+    try {
+      await userApi.delete(deleteId);
+      setDeleteId(null);
+      fetchCustomers();
+    } catch (err) {
+      alert(err.message || 'Xóa khách hàng thất bại');
+    }
+  };
+
+  const handleToggleStatus = async (c) => {
+    const nextStatus = c.status === 'active' ? 'inactive' : 'active';
+    try {
+      await userApi.update(c._id, { status: nextStatus });
+      fetchCustomers();
+    } catch (err) {
+      alert('Không thể cập nhật trạng thái: ' + err.message);
+    }
+  };
+
+  const toggleSelectAll = () => {
+    if (selectedIds.length === customers.length) {
+      setSelectedIds([]);
+    } else {
+      setSelectedIds(customers.map((c) => c._id));
+    }
+  };
+
+  const toggleSelectOne = (id) => {
+    if (selectedIds.includes(id)) {
+      setSelectedIds(selectedIds.filter((item) => item !== id));
+    } else {
+      setSelectedIds([...selectedIds, id]);
+    }
+  };
+
+  const totalPages = Math.ceil(totalCount / pageSize) || 1;
+
+  const renderStatusBadge = (status) => {
+    const isActive = status === 'active';
+    return (
+      <span style={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: '4px',
+        padding: '3px 10px',
+        borderRadius: '9999px',
+        fontSize: '10.5px',
+        fontWeight: 700,
+        background: isActive ? '#DCFCE7' : '#F1F5F9',
+        color: isActive ? '#15803D' : '#64748B',
+        border: `1px solid ${isActive ? '#86EFAC' : '#CBD5E1'}`
+      }}>
+        <Check size={11} strokeWidth={2.5} />
+        <span>{isActive ? 'Hoạt động' : 'Tạm khóa'}</span>
+      </span>
+    );
+  };
+
+  return (
+    <div>
+      {/* 1. Header chuẩn phong cách DEM */}
+      <PageHeader
+        title="Danh Sách Khách Hàng Thân Thiết"
+        icon={UserCheck}
+        actions={
+          <>
+            <PageHeaderButton
+              variant="secondary"
+              icon={FileText}
+              label="File mẫu"
+              onClick={() => alert('Đang tạo và tải file mẫu khách hàng Excel...')}
+            />
+            <PageHeaderButton
+              variant="secondary"
+              icon={Download}
+              label="Export"
+              onClick={() => alert('Đã xuất danh sách khách hàng ra file Excel!')}
+            />
+            <PageHeaderButton
+              variant="secondary"
+              icon={Upload}
+              label="Import Excel"
+              onClick={() => alert('Chọn file Excel để tải lên danh sách khách hàng')}
+            />
+            <PageHeaderButton
+              variant="primary"
+              icon={Plus}
+              label="Thêm khách hàng"
+              onClick={handleOpenCreate}
+            />
+            <button
+              type="button"
+              onClick={() => alert('Trợ lý: Quản lý khách hàng thân thiết, lịch sử liên hệ và tích lũy mua sắm.')}
+              title="Trợ lý gợi ý"
+              style={{
+                width: '38px',
+                height: '38px',
+                borderRadius: '12px',
+                background: 'var(--mgmt-card-bg, #FFFFFF)',
+                border: '1px solid var(--mgmt-border, #CBD5E1)',
+                color: 'var(--mgmt-accent, #2563EB)',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer',
+                boxShadow: '0 1px 2px rgba(0,0,0,0.04)'
+              }}
+            >
+              <Lightbulb size={17} />
+            </button>
+          </>
+        }
+      />
+
+      {/* 2. Thẻ Tìm Kiếm & Bộ Lọc chuẩn DEM */}
+      <div
+        style={{
+          background: 'var(--mgmt-card-bg, #FFFFFF)',
+          borderRadius: '16px',
+          border: '1px solid var(--mgmt-border, #E2E8F0)',
+          padding: '16px 20px',
+          marginBottom: '18px',
+          boxShadow: 'var(--mgmt-shadow-sm)'
+        }}
+      >
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '14px' }}>
+          {/* Ô tìm kiếm bên trái */}
+          <div style={{ position: 'relative', flex: '1 1 300px', minWidth: '240px' }}>
+            <Search
+              size={16}
+              style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--mgmt-text-muted, #94A3B8)' }}
+            />
+            <input
+              type="text"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              placeholder="Tìm theo tên khách hàng, email, số điện thoại..."
+              style={{
+                width: '100%',
+                padding: '9px 12px 9px 36px',
+                borderRadius: '12px',
+                border: '1px solid var(--mgmt-border, #CBD5E1)',
+                fontSize: '12.5px',
+                background: 'var(--mgmt-card-bg, #FFFFFF)',
+                color: 'var(--mgmt-text-main, #0F172A)',
+                outline: 'none',
+                transition: 'border 0.15s'
+              }}
+              onFocus={(e) => {
+                e.currentTarget.style.borderColor = 'var(--mgmt-accent, #2563EB)';
+              }}
+              onBlur={(e) => {
+                e.currentTarget.style.borderColor = 'var(--mgmt-border, #CBD5E1)';
+              }}
+            />
+          </div>
+
+          {/* Bộ lọc bên phải */}
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px' }}>
+            <select
+              value={statusFilter}
+              onChange={(e) => { setStatusFilter(e.target.value); setCurrentPage(1); }}
+              style={{
+                padding: '8px 12px',
+                borderRadius: '11px',
+                border: '1px solid var(--mgmt-border, #CBD5E1)',
+                fontSize: '12px',
+                fontWeight: 600,
+                color: 'var(--mgmt-text-main, #334155)',
+                background: 'var(--mgmt-card-bg, #FFFFFF)',
+                outline: 'none',
+                cursor: 'pointer'
+              }}
+            >
+              <option value="all">Tất cả trạng thái</option>
+              <option value="active">Đang hoạt động</option>
+              <option value="inactive">Đang tạm khóa</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      {/* 3. BẢNG DỮ LIỆU CHUẨN DEM CÓ CỘT DỌC VÀ DÃY ACTION BUTTON ĐỒNG MÀU */}
+      <div
+        style={{
+          background: 'var(--mgmt-card-bg, #FFFFFF)',
+          borderRadius: '18px',
+          border: '1px solid var(--mgmt-border, #E2E8F0)',
+          overflow: 'hidden',
+          boxShadow: 'var(--mgmt-shadow)',
+          marginBottom: '20px'
+        }}
+      >
+        {loading ? (
+          <div style={{ padding: '50px' }}>
+            <Loading text="Đang tải danh sách khách hàng..." />
+          </div>
+        ) : customers.length === 0 ? (
+          <div style={{ padding: '40px', textAlign: 'center', color: 'var(--mgmt-text-muted, #64748B)', fontSize: '13px' }}>
+            Không tìm thấy khách hàng nào phù hợp với bộ lọc.
+          </div>
+        ) : (
+          <div style={{ overflowX: 'auto' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '12.5px' }}>
+              <thead>
+                <tr style={{
+                  background: 'var(--mgmt-accent-subtle, #F8FAFC)',
+                  borderBottom: '1px solid var(--mgmt-border, #E2E8F0)',
+                  color: 'var(--mgmt-navy, #1E3A8A)',
+                  fontWeight: 800,
+                  fontSize: '11px',
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.4px'
+                }}>
+                  <th style={{ padding: '14px 12px', textAlign: 'center', width: '44px', borderRight: '1px solid var(--mgmt-border, #E2E8F0)' }}>
+                    <input
+                      type="checkbox"
+                      checked={selectedIds.length > 0 && selectedIds.length === customers.length}
+                      onChange={toggleSelectAll}
+                      style={{ cursor: 'pointer', borderRadius: '4px' }}
+                    />
+                  </th>
+                  <th style={{ padding: '14px 12px', textAlign: 'center', width: '50px', borderRight: '1px solid var(--mgmt-border, #E2E8F0)' }}>STT</th>
+                  <th style={{ padding: '14px 16px', borderRight: '1px solid var(--mgmt-border, #E2E8F0)' }}>Khách Hàng</th>
+                  <th style={{ padding: '14px 16px', borderRight: '1px solid var(--mgmt-border, #E2E8F0)' }}>Số Điện Thoại</th>
+                  <th style={{ padding: '14px 16px', textAlign: 'center', borderRight: '1px solid var(--mgmt-border, #E2E8F0)' }}>Trạng Thái</th>
+                  <th style={{ padding: '14px 16px', borderRight: '1px solid var(--mgmt-border, #E2E8F0)' }}>Địa Chỉ Giao Hàng</th>
+                  <th style={{ padding: '14px 16px', textAlign: 'center', borderRight: '1px solid var(--mgmt-border, #E2E8F0)' }}>Ngày Gia Nhập</th>
+                  <th style={{ padding: '14px 18px', textAlign: 'center', minWidth: '170px' }}>Thao Tác</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {customers.map((c, index) => {
+                  const isChecked = selectedIds.includes(c._id);
+                  const stt = (currentPage - 1) * pageSize + index + 1;
+                  const isLocked = c.status === 'inactive' || c.status === 'banned';
+
+                  return (
+                    <tr
+                      key={c._id}
+                      style={{
+                        borderBottom: '1px solid var(--mgmt-border, #F1F5F9)',
+                        background: isChecked ? 'var(--mgmt-accent-subtle, #EFF6FF)' : 'var(--mgmt-card-bg, #FFFFFF)',
+                        transition: 'background 0.15s ease'
+                      }}
+                    >
+                      {/* Checkbox */}
+                      <td style={{ padding: '12px', textAlign: 'center', borderRight: '1px solid var(--mgmt-border, #E2E8F0)' }}>
+                        <input
+                          type="checkbox"
+                          checked={isChecked}
+                          onChange={() => toggleSelectOne(c._id)}
+                          style={{ cursor: 'pointer', borderRadius: '4px' }}
+                        />
+                      </td>
+
+                      {/* STT */}
+                      <td style={{ padding: '12px', textAlign: 'center', color: 'var(--mgmt-text-muted, #64748B)', fontWeight: 600, borderRight: '1px solid var(--mgmt-border, #E2E8F0)' }}>
+                        {stt}
+                      </td>
+
+                      {/* Khách hàng */}
+                      <td style={{ padding: '12px 16px', borderRight: '1px solid var(--mgmt-border, #E2E8F0)' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                          <img
+                            src={c.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=150&q=80'}
+                            alt={c.name}
+                            style={{
+                              width: '38px',
+                              height: '38px',
+                              borderRadius: '12px',
+                              objectFit: 'cover',
+                              border: '1.5px solid var(--mgmt-border, #CBD5E1)',
+                              flexShrink: 0
+                            }}
+                          />
+                          <div style={{ minWidth: 0 }}>
+                            <div style={{ fontWeight: 700, color: 'var(--mgmt-text-main, #0F172A)', fontSize: '13px' }}>
+                              {c.name}
+                            </div>
+                            <div style={{ fontSize: '11px', color: 'var(--mgmt-text-muted, #64748B)', marginTop: '1px' }}>
+                              {c.email}
+                            </div>
+                          </div>
+                        </div>
+                      </td>
+
+                      {/* Số điện thoại */}
+                      <td style={{ padding: '12px 16px', borderRight: '1px solid var(--mgmt-border, #E2E8F0)', color: 'var(--mgmt-text-main, #334155)', fontWeight: 600 }}>
+                        {c.phone || <span style={{ color: 'var(--mgmt-text-muted, #94A3B8)', fontStyle: 'italic' }}>Chưa cập nhật</span>}
+                      </td>
+
+                      {/* Trạng thái */}
+                      <td style={{ padding: '12px 16px', textAlign: 'center', borderRight: '1px solid var(--mgmt-border, #E2E8F0)' }}>
+                        {renderStatusBadge(c.status || 'active')}
+                      </td>
+
+                      {/* Địa chỉ giao hàng */}
+                      <td style={{ padding: '12px 16px', borderRight: '1px solid var(--mgmt-border, #E2E8F0)', color: 'var(--mgmt-text-muted, #64748B)', maxWidth: '240px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                        {c.address || 'N/A'}
+                      </td>
+
+                      {/* Ngày gia nhập */}
+                      <td style={{ padding: '12px 16px', textAlign: 'center', borderRight: '1px solid var(--mgmt-border, #E2E8F0)', color: 'var(--mgmt-text-muted, #64748B)', fontSize: '11.5px' }}>
+                        {formatDate(c.createdAt, false)}
+                      </td>
+
+                      {/* Cột Thao tác */}
+                      <td style={{ padding: '12px 18px', textAlign: 'center' }}>
+                        <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}>
+                          <ActionButton
+                            icon={Eye}
+                            title="Xem chi tiết khách hàng"
+                            variant="view"
+                            size="sm"
+                            inline
+                            onClick={() => handleViewDetail(c)}
+                          />
+
+                          <ActionButton
+                            icon={Edit}
+                            title="Chỉnh sửa thông tin"
+                            variant="edit"
+                            size="sm"
+                            inline
+                            onClick={() => handleOpenEdit(c)}
+                          />
+
+                          <ActionButton
+                            icon={isLocked ? Lock : Unlock}
+                            title={isLocked ? 'Mở khóa tài khoản' : 'Tạm khóa tài khoản'}
+                            variant="lock"
+                            size="sm"
+                            inline
+                            onClick={() => handleToggleStatus(c)}
+                          />
+
+                          <ActionButton
+                            icon={Trash2}
+                            title="Xóa khách hàng này"
+                            variant="delete"
+                            size="sm"
+                            inline
+                            onClick={() => setDeleteId(c._id)}
+                          />
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        {/* 4. Thanh Phân Trang Chuẩn DEM */}
+        <div
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            padding: '14px 20px',
+            borderTop: '1px solid var(--mgmt-border, #E2E8F0)',
+            background: 'var(--mgmt-card-bg, #FFFFFF)',
+            fontSize: '12px',
+            gap: '12px'
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--mgmt-text-muted, #64748B)' }}>
+            <select
+              value={pageSize}
+              onChange={(e) => { setPageSize(Number(e.target.value)); setCurrentPage(1); }}
+              style={{
+                padding: '4px 8px',
+                borderRadius: '8px',
+                border: '1px solid var(--mgmt-border, #CBD5E1)',
+                background: 'var(--mgmt-card-bg, #FFFFFF)',
+                fontSize: '11.5px',
+                fontWeight: 600,
+                outline: 'none',
+                cursor: 'pointer'
+              }}
+            >
+              <option value={10}>10</option>
+              <option value={20}>20</option>
+              <option value={50}>50</option>
+            </select>
+            <span>Tổng số: <strong style={{ color: 'var(--mgmt-text-main, #0F172A)' }}>{totalCount}</strong> khách hàng.</span>
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+            <button
+              onClick={() => setCurrentPage(1)}
+              disabled={currentPage === 1}
+              style={{
+                width: '30px',
+                height: '30px',
+                borderRadius: '8px',
+                border: '1px solid var(--mgmt-border, #CBD5E1)',
+                background: 'var(--mgmt-card-bg, #FFFFFF)',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: currentPage === 1 ? 'not-allowed' : 'pointer',
+                opacity: currentPage === 1 ? 0.4 : 1,
+                color: 'var(--mgmt-text-muted, #64748B)'
+              }}
+            >
+              <ChevronsLeft size={14} />
+            </button>
+
+            <button
+              onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
+              disabled={currentPage === 1}
+              style={{
+                width: '30px',
+                height: '30px',
+                borderRadius: '8px',
+                border: '1px solid var(--mgmt-border, #CBD5E1)',
+                background: 'var(--mgmt-card-bg, #FFFFFF)',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: currentPage === 1 ? 'not-allowed' : 'pointer',
+                opacity: currentPage === 1 ? 0.4 : 1,
+                color: 'var(--mgmt-text-muted, #64748B)'
+              }}
+            >
+              <ChevronLeft size={14} />
+            </button>
+
+            {Array.from({ length: totalPages }, (_, i) => i + 1)
+              .filter(p => p === 1 || p === totalPages || Math.abs(p - currentPage) <= 1)
+              .map((page, idx, arr) => (
+                <React.Fragment key={page}>
+                  {idx > 0 && arr[idx - 1] !== page - 1 && (
+                    <span style={{ padding: '0 4px', color: 'var(--mgmt-text-muted, #94A3B8)' }}>...</span>
+                  )}
+                  <button
+                    onClick={() => setCurrentPage(page)}
+                    style={{
+                      minWidth: '30px',
+                      height: '30px',
+                      padding: '0 6px',
+                      borderRadius: '8px',
+                      border: page === currentPage ? '1.5px solid var(--mgmt-accent, #2563EB)' : '1px solid var(--mgmt-border, #CBD5E1)',
+                      background: page === currentPage ? 'var(--mgmt-accent, #2563EB)' : 'var(--mgmt-card-bg, #FFFFFF)',
+                      color: page === currentPage ? '#FFFFFF' : 'var(--mgmt-text-main, #334155)',
+                      fontWeight: 700,
+                      fontSize: '12px',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    {page}
+                  </button>
+                </React.Fragment>
+              ))}
+
+            <button
+              onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
+              disabled={currentPage === totalPages}
+              style={{
+                width: '30px',
+                height: '30px',
+                borderRadius: '8px',
+                border: '1px solid var(--mgmt-border, #CBD5E1)',
+                background: 'var(--mgmt-card-bg, #FFFFFF)',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: currentPage === totalPages ? 'not-allowed' : 'pointer',
+                opacity: currentPage === totalPages ? 0.4 : 1,
+                color: 'var(--mgmt-text-muted, #64748B)'
+              }}
+            >
+              <ChevronRight size={14} />
+            </button>
+
+            <button
+              onClick={() => setCurrentPage(totalPages)}
+              disabled={currentPage === totalPages}
+              style={{
+                width: '30px',
+                height: '30px',
+                borderRadius: '8px',
+                border: '1px solid var(--mgmt-border, #CBD5E1)',
+                background: 'var(--mgmt-card-bg, #FFFFFF)',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: currentPage === totalPages ? 'not-allowed' : 'pointer',
+                opacity: currentPage === totalPages ? 0.4 : 1,
+                color: 'var(--mgmt-text-muted, #64748B)'
+              }}
+            >
+              <ChevronsRight size={14} />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Modal Thêm / Chỉnh Sửa Khách Hàng */}
+      <Modal
+        isOpen={modalOpen}
+        onClose={() => setModalOpen(false)}
+        title={editingCustomer ? 'Cập Nhật Hồ Sơ Khách Hàng' : 'Đăng Ký Khách Hàng Mới'}
+      >
+        <form onSubmit={handleSave} className="space-y-4">
+          <Input
+            label="Họ và tên khách hàng"
+            value={form.name}
+            onChange={(e) => setForm({ ...form, name: e.target.value })}
+            placeholder="Nguyễn Văn A..."
+            required
+          />
+          <Input
+            label="Email liên hệ"
+            type="email"
+            value={form.email}
+            onChange={(e) => setForm({ ...form, email: e.target.value })}
+            placeholder="khachhang@gmail.com"
+            required
+          />
+          <Input
+            label={editingCustomer ? 'Mật khẩu mới (bỏ trống nếu giữ nguyên)' : 'Mật khẩu đăng nhập'}
+            type="password"
+            value={form.password}
+            onChange={(e) => setForm({ ...form, password: e.target.value })}
+            placeholder="Tối thiểu 6 ký tự..."
+            required={!editingCustomer}
+          />
+          <Input
+            label="Số điện thoại"
+            value={form.phone}
+            onChange={(e) => setForm({ ...form, phone: e.target.value })}
+            placeholder="0912345678..."
+          />
+          <Input
+            label="Địa chỉ giao nhận hàng mặc định"
+            value={form.address}
+            onChange={(e) => setForm({ ...form, address: e.target.value })}
+            placeholder="Số nhà, tên đường, phường/xã, tỉnh/thành..."
+          />
+
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', paddingTop: '16px', borderTop: '1px solid var(--mgmt-border, #E2E8F0)' }}>
+            <Button variant="outline" onClick={() => setModalOpen(false)}>Hủy</Button>
+            <Button type="submit">
+              {editingCustomer ? 'Lưu thay đổi' : 'Tạo khách hàng'}
+            </Button>
+          </div>
+        </form>
+      </Modal>
+
+      {/* Modal Xem Chi Tiết Khách Hàng */}
+      <Modal
+        isOpen={detailModalOpen}
+        onClose={() => setDetailModalOpen(false)}
+        title="Chi Tiết Hồ Sơ Khách Hàng Thân Thiết"
+      >
+        {selectedCustomer && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '14px', paddingBottom: '16px', borderBottom: '1px solid var(--mgmt-border, #E2E8F0)' }}>
+              <img
+                src={selectedCustomer.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=150&q=80'}
+                alt={selectedCustomer.name}
+                style={{
+                  width: '54px',
+                  height: '54px',
+                  borderRadius: '16px',
+                  objectFit: 'cover',
+                  border: '2px solid var(--mgmt-accent, #2563EB)'
+                }}
+              />
+              <div>
+                <h3 style={{ fontSize: '16px', fontWeight: 800, color: 'var(--mgmt-text-main, #0F172A)' }}>
+                  {selectedCustomer.name}
+                </h3>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '4px' }}>
+                  <span style={{ fontSize: '11px', fontWeight: 700, padding: '2px 8px', borderRadius: '6px', background: 'var(--mgmt-accent-subtle, #EFF6FF)', color: 'var(--mgmt-accent, #2563EB)' }}>
+                    Thành viên SOLIX
+                  </span>
+                  {renderStatusBadge(selectedCustomer.status || 'active')}
+                </div>
+              </div>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+              <div style={{ padding: '12px', background: 'var(--mgmt-bg, #F8FAFC)', borderRadius: '12px', border: '1px solid var(--mgmt-border, #E2E8F0)' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', color: 'var(--mgmt-text-muted, #64748B)', fontWeight: 700 }}>
+                  <Mail size={13} />
+                  <span>Email</span>
+                </div>
+                <div style={{ fontSize: '13px', fontWeight: 600, color: 'var(--mgmt-text-main, #0F172A)', marginTop: '4px', wordBreak: 'break-all' }}>
+                  {selectedCustomer.email}
+                </div>
+              </div>
+
+              <div style={{ padding: '12px', background: 'var(--mgmt-bg, #F8FAFC)', borderRadius: '12px', border: '1px solid var(--mgmt-border, #E2E8F0)' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', color: 'var(--mgmt-text-muted, #64748B)', fontWeight: 700 }}>
+                  <Phone size={13} />
+                  <span>Số điện thoại</span>
+                </div>
+                <div style={{ fontSize: '13px', fontWeight: 600, color: 'var(--mgmt-text-main, #0F172A)', marginTop: '4px' }}>
+                  {selectedCustomer.phone || 'Chưa cập nhật'}
+                </div>
+              </div>
+
+              <div style={{ padding: '12px', background: 'var(--mgmt-bg, #F8FAFC)', borderRadius: '12px', border: '1px solid var(--mgmt-border, #E2E8F0)', gridColumn: 'span 2' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', color: 'var(--mgmt-text-muted, #64748B)', fontWeight: 700 }}>
+                  <MapPin size={13} />
+                  <span>Địa chỉ nhận hàng</span>
+                </div>
+                <div style={{ fontSize: '13px', fontWeight: 600, color: 'var(--mgmt-text-main, #0F172A)', marginTop: '4px' }}>
+                  {selectedCustomer.address || 'Chưa cung cấp'}
+                </div>
+              </div>
+
+              <div style={{ padding: '12px', background: 'var(--mgmt-bg, #F8FAFC)', borderRadius: '12px', border: '1px solid var(--mgmt-border, #E2E8F0)' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', color: 'var(--mgmt-text-muted, #64748B)', fontWeight: 700 }}>
+                  <Calendar size={13} />
+                  <span>Ngày tham gia</span>
+                </div>
+                <div style={{ fontSize: '12.5px', fontWeight: 600, color: 'var(--mgmt-text-main, #0F172A)', marginTop: '4px' }}>
+                  {formatDate(selectedCustomer.createdAt, true)}
+                </div>
+              </div>
+
+              <div style={{ padding: '12px', background: 'var(--mgmt-bg, #F8FAFC)', borderRadius: '12px', border: '1px solid var(--mgmt-border, #E2E8F0)' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', color: 'var(--mgmt-text-muted, #64748B)', fontWeight: 700 }}>
+                  <Clock size={13} />
+                  <span>Đăng nhập gần nhất</span>
+                </div>
+                <div style={{ fontSize: '12.5px', fontWeight: 600, color: 'var(--mgmt-text-main, #0F172A)', marginTop: '4px' }}>
+                  {selectedCustomer.lastLogin ? formatDate(selectedCustomer.lastLogin, true) : 'Chưa ghi nhận'}
+                </div>
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', paddingTop: '10px' }}>
+              <Button onClick={() => setDetailModalOpen(false)}>Đóng</Button>
+            </div>
+          </div>
+        )}
+      </Modal>
+
+      {/* Xác nhận xóa */}
+      <ConfirmDialog
+        isOpen={Boolean(deleteId)}
+        onClose={() => setDeleteId(null)}
+        onConfirm={handleDelete}
+        message="Bạn có chắc chắn muốn xóa khách hàng này khỏi hệ thống không? Dữ liệu lịch sử mua hàng có thể bị ảnh hưởng."
+      />
+    </div>
+  );
+};
+
+export default CustomerManagement;

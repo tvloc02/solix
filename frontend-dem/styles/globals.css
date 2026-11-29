@@ -1,0 +1,682 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+    /* BankDash Color Scheme */
+    --primary: #392dec;
+    --primary-dark: #4A42C8;
+    --primary-light: #7B74E8;
+    --secondary: #3B82F6;
+    --accent: #F59E0B;
+    --success: #10B981;
+    --danger: #EF4444;
+    --warning: #F59E0B;
+
+    /* Backgrounds */
+    --bg-primary: #F5F7FA;
+    --bg-secondary: #FFFFFF;
+    --bg-card: #FFFFFF;
+
+    /* Text Colors */
+    --text-primary: #1E293B;
+    --text-secondary: #64748B;
+    --text-tertiary: #94A3B8;
+
+    /* Border Colors */
+    --border-light: #E2E8F0;
+    --border-medium: #CBD5E1;
+}
+
+[data-theme='dark'] {
+    --primary: #5042f1;
+    --bg-primary: #0F172A;
+    --bg-secondary: #1E293B;
+    --bg-card: #1E293B;
+    --text-primary: #F1F5F9;
+    --text-secondary: #CBD5E1;
+    --text-tertiary: #94A3B8;
+    --border-light: rgba(255, 255, 255, 0.12);
+    --border-medium: rgba(255, 255, 255, 0.18);
+}
+
+html.dark {
+    --primary: #5042f1;
+    --bg-primary: #0B1220;
+    --bg-secondary: #0F172A;
+    --bg-card: #0F172A;
+    --text-primary: #F1F5F9;
+    --text-secondary: #CBD5E1;
+    --text-tertiary: #94A3B8;
+    --border-light: rgba(255, 255, 255, 0.12);
+    --border-medium: rgba(255, 255, 255, 0.18);
+}
+
+* {
+    box-sizing: border-box;
+    padding: 0;
+    margin: 0;
+}
+
+html,
+body {
+    max-width: 100vw;
+    overflow-x: hidden;
+    background: var(--bg-primary);
+}
+
+body {
+    color: var(--text-primary);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+/* Custom Scrollbar - BankDash Style */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #F1F5F9;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #CBD5E1;
+    border-radius: 4px;
+    transition: background 0.2s;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #94A3B8;
+}
+
+[data-theme='dark'] ::-webkit-scrollbar-track {
+    background: #1E293B;
+}
+
+[data-theme='dark'] ::-webkit-scrollbar-thumb {
+    background: #475569;
+}
+
+[data-theme='dark'] ::-webkit-scrollbar-thumb:hover {
+    background: #64748B;
+}
+
+/* Loading Spinner */
+.loading-spinner {
+    @apply w-8 h-8 border-2 rounded-full animate-spin;
+    border-color: var(--primary);
+    border-top-color: transparent;
+}
+
+/* Form Inputs - BankDash Style */
+.form-input {
+    @apply w-full px-4 py-3 border rounded-xl shadow-sm transition-all duration-200;
+    background: var(--bg-secondary);
+    border-color: var(--border-light);
+    color: var(--text-primary);
+}
+
+.form-input::placeholder {
+    color: var(--text-tertiary);
+}
+
+.form-input:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(91, 82, 225, 0.1);
+}
+
+/* Buttons - BankDash Style */
+.btn-primary {
+    @apply font-medium py-3 px-6 rounded-xl transition-all duration-200;
+    background: var(--primary);
+    color: white;
+    box-shadow: 0 4px 12px rgba(91, 82, 225, 0.25);
+}
+
+.btn-primary:hover {
+    background: var(--primary-dark);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(91, 82, 225, 0.35);
+}
+
+.btn-primary:active {
+    transform: translateY(0);
+}
+
+.btn-secondary {
+    @apply font-medium py-3 px-6 rounded-xl transition-all duration-200;
+    background: #F1F5F9;
+    color: var(--text-primary);
+}
+
+.btn-secondary:hover {
+    background: #E2E8F0;
+}
+
+.btn-danger {
+    @apply font-medium py-3 px-6 rounded-xl transition-all duration-200;
+    background: var(--danger);
+    color: white;
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25);
+}
+
+.btn-danger:hover {
+    background: #DC2626;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(239, 68, 68, 0.35);
+}
+
+/* Table - BankDash Style */
+.table {
+    @apply min-w-full divide-y;
+    divide-color: var(--border-light);
+}
+
+.table th {
+    @apply px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider;
+    background: #F8FAFC;
+    color: var(--text-secondary);
+}
+
+.table td {
+    @apply px-6 py-4 whitespace-nowrap text-sm;
+    color: var(--text-primary);
+}
+
+.table tbody tr {
+    @apply transition-colors duration-150;
+}
+
+.table tbody tr:hover {
+    background: #F8FAFC;
+}
+
+/* Modal - BankDash Style */
+.modal-overlay {
+    @apply fixed inset-0 overflow-y-auto h-full w-full z-50;
+    background: rgba(15, 23, 42, 0.6);
+    backdrop-filter: blur(4px);
+}
+
+.modal-container {
+    @apply relative mx-auto p-6 border shadow-2xl rounded-2xl;
+    background: var(--bg-card);
+    border-color: var(--border-light);
+    max-width: 500px;
+    margin-top: 5vh;
+}
+
+/* Card - BankDash Style */
+.card {
+    @apply overflow-hidden shadow-sm rounded-2xl transition-all duration-200;
+    background: var(--bg-card);
+    border: 1px solid var(--border-light);
+}
+
+.card:hover {
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+}
+
+.card-header {
+    @apply px-6 py-5;
+    border-bottom: 1px solid var(--border-light);
+}
+
+.card-body {
+    @apply px-6 py-6;
+}
+
+.card-footer {
+    @apply px-6 py-4;
+    background: #F8FAFC;
+    border-top: 1px solid var(--border-light);
+}
+
+/* Gradient Card - BankDash Featured Style */
+.card-gradient {
+    @apply overflow-hidden shadow-lg rounded-2xl;
+    background: linear-gradient(135deg, var(--primary) 0%, #3B82F6 100%);
+    border: none;
+    color: white;
+}
+
+/* Badge - BankDash Style */
+.badge {
+    @apply inline-flex items-center px-3 py-1 rounded-full text-xs font-medium;
+}
+
+.badge-primary {
+    background: rgba(91, 82, 225, 0.1);
+    color: var(--primary);
+}
+
+.badge-success {
+    background: rgba(16, 185, 129, 0.1);
+    color: var(--success);
+}
+
+.badge-warning {
+    background: rgba(245, 158, 11, 0.1);
+    color: var(--warning);
+}
+
+.badge-danger {
+    background: rgba(239, 68, 68, 0.1);
+    color: var(--danger);
+}
+
+/* Sidebar - BankDash Style */
+.sidebar {
+    @apply fixed inset-y-0 left-0 z-50 w-64 shadow-xl transform transition-all duration-300 ease-in-out;
+    background: var(--bg-secondary);
+    border-right: 1px solid var(--border-light);
+}
+
+.sidebar-open {
+    @apply translate-x-0;
+}
+
+.sidebar-closed {
+    @apply -translate-x-full;
+}
+
+/* Sidebar Accordion Smooth Transition */
+.sidebar-submenu-wrapper {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    visibility: hidden;
+    transition: grid-template-rows 320ms cubic-bezier(0.4, 0, 0.2, 1),
+                opacity 260ms cubic-bezier(0.4, 0, 0.2, 1),
+                visibility 320ms;
+}
+
+.sidebar-submenu-wrapper.expanded {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    visibility: visible;
+}
+
+.sidebar-submenu-inner {
+    min-height: 0;
+    overflow: hidden;
+}
+
+/* Status Indicators */
+.status-dot {
+    @apply inline-block w-2 h-2 rounded-full;
+}
+
+.status-dot-active {
+    background: var(--success);
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+}
+
+.status-dot-inactive {
+    background: var(--text-tertiary);
+}
+
+/* Dropdown - BankDash Style */
+.dropdown-menu {
+    @apply rounded-xl shadow-lg border;
+    background: var(--bg-card);
+    border-color: var(--border-light);
+    box-shadow: 0 10px 40px rgba(15, 23, 42, 0.1);
+}
+
+.dropdown-item {
+    @apply px-4 py-3 text-sm transition-colors duration-150 rounded-lg;
+    color: var(--text-primary);
+}
+
+.dropdown-item:hover {
+    background: #F8FAFC;
+    color: var(--primary);
+}
+
+/* Responsive Utilities */
+@media (max-width: 640px) {
+    .container {
+        @apply px-4;
+    }
+
+    .modal-container {
+        @apply w-11/12 max-w-md mx-4;
+    }
+
+    .card-body {
+        @apply px-4 py-4;
+    }
+}
+
+@media (max-width: 768px) {
+    .form-input {
+        @apply py-2.5 px-3;
+    }
+
+    .btn-primary,
+    .btn-secondary,
+    .btn-danger {
+        @apply py-2.5 px-5 text-sm;
+    }
+}
+
+/* Print Styles */
+@media print {
+    .no-print {
+        display: none !important;
+    }
+
+    .print-break {
+        page-break-before: always;
+    }
+
+    body {
+        background: white;
+    }
+
+    .card {
+        box-shadow: none;
+        border: 1px solid #E2E8F0;
+    }
+}
+
+/* Animation Classes */
+@keyframes slideInRight {
+    from {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+@keyframes slideInLeft {
+    from {
+        transform: translateX(-100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+.animate-slide-in-right {
+    animation: slideInRight 0.3s ease-out;
+}
+
+.animate-slide-in-left {
+    animation: slideInLeft 0.3s ease-out;
+}
+
+.animate-fade-in {
+    animation: fadeIn 0.2s ease-out;
+}
+
+/* Focus Styles */
+*:focus {
+    outline: none;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    box-shadow: 0 0 0 3px rgba(91, 82, 225, 0.2);
+}
+
+/* Selection */
+::selection {
+    background: rgba(91, 82, 225, 0.2);
+    color: var(--text-primary);
+}
+
+html.dark body {
+    background: var(--bg-primary);
+    color: var(--text-primary);
+}
+
+html.dark .bg-white,
+html.dark .bg-slate-50,
+html.dark .bg-gray-50,
+html.dark .bg-gray-100,
+html.dark .bg-blue-50,
+html.dark .bg-indigo-50 {
+    background-color: var(--bg-secondary);
+}
+
+html.dark .text-gray-900,
+html.dark .text-gray-800,
+html.dark .text-gray-700,
+html.dark .text-slate-900,
+html.dark .text-slate-800 {
+    color: var(--text-primary);
+}
+
+html.dark .text-gray-600,
+html.dark .text-gray-500,
+html.dark .text-slate-600,
+html.dark .text-slate-500 {
+    color: var(--text-secondary);
+}
+
+html.dark .border-gray-50,
+html.dark .border-gray-100,
+html.dark .border-gray-200,
+html.dark .border-gray-300,
+html.dark .border-slate-100,
+html.dark .border-slate-200 {
+    border-color: var(--border-light);
+}
+
+html.dark .table th {
+    background: rgba(15, 23, 42, 0.85);
+    color: var(--text-secondary);
+}
+
+html.dark .table tbody tr:hover {
+    background: rgba(148, 163, 184, 0.06);
+}
+
+html.dark .dropdown-item:hover {
+    background: rgba(148, 163, 184, 0.08);
+    color: #93c5fd;
+}
+
+/* Document typography matching TinyMCE editor (Times New Roman, 14pt, line-height 1.5) */
+/* Báo cáo luôn hiển thị dạng trang giấy trắng chữ đen chuẩn văn bản soạn thảo, không bị đảo màu khi ở dark mode */
+.report-doc-viewer {
+    font-family: 'Times New Roman', Times, serif;
+    background-color: #ffffff !important;
+    color: #000000 !important;
+}
+
+html.dark .report-doc-viewer {
+    background-color: #ffffff !important;
+    color: #000000 !important;
+}
+
+.report-typography-content {
+    font-family: 'Times New Roman', Times, serif;
+    font-size: 14pt;
+    line-height: 1.5;
+    color: #000000 !important;
+    background-color: #ffffff !important;
+}
+
+html.dark .report-typography-content {
+    color: #000000 !important;
+    background-color: #ffffff !important;
+}
+
+.report-typography-content * {
+    color: inherit;
+}
+
+.report-typography-content p {
+    margin-bottom: 1em;
+    line-height: 1.5;
+    font-family: 'Times New Roman', Times, serif;
+    font-size: 14pt;
+    color: #000000 !important;
+    text-align: justify;
+}
+
+html.dark .report-typography-content p {
+    color: #000000 !important;
+}
+
+.report-typography-content h1,
+.report-typography-content h2,
+.report-typography-content h3,
+.report-typography-content h4,
+.report-typography-content h5,
+.report-typography-content h6 {
+    color: #000000 !important;
+    font-family: 'Times New Roman', Times, serif;
+}
+
+html.dark .report-typography-content h1,
+html.dark .report-typography-content h2,
+html.dark .report-typography-content h3,
+html.dark .report-typography-content h4,
+html.dark .report-typography-content h5,
+html.dark .report-typography-content h6 {
+    color: #000000 !important;
+}
+
+.report-typography-content h1 {
+    font-size: 20pt;
+    font-weight: 700;
+    margin: 1.2em 0 0.6em 0;
+    line-height: 1.3;
+}
+
+.report-typography-content h2 {
+    font-size: 18pt;
+    font-weight: 700;
+    margin: 1.1em 0 0.5em 0;
+    line-height: 1.35;
+}
+
+.report-typography-content h3 {
+    font-size: 16pt;
+    font-weight: 700;
+    margin: 1em 0 0.5em 0;
+    line-height: 1.4;
+}
+
+.report-typography-content h4,
+.report-typography-content h5,
+.report-typography-content h6 {
+    font-size: 14pt;
+    font-weight: 700;
+    margin: 0.8em 0 0.4em 0;
+    line-height: 1.4;
+}
+
+.report-typography-content ul {
+    list-style-type: disc !important;
+    margin: 0 0 1em 1.5em !important;
+    padding-left: 1em !important;
+    color: #000000 !important;
+}
+
+.report-typography-content ol {
+    list-style-type: decimal !important;
+    margin: 0 0 1em 1.5em !important;
+    padding-left: 1em !important;
+    color: #000000 !important;
+}
+
+.report-typography-content li {
+    margin-bottom: 0.25em;
+    font-family: inherit;
+    color: #000000 !important;
+}
+
+.report-typography-content table {
+    border-collapse: collapse;
+    width: 100%;
+    margin-bottom: 1em;
+    background-color: #ffffff !important;
+    color: #000000 !important;
+}
+
+.report-typography-content th,
+.report-typography-content td {
+    border: 1px solid #d1d5db !important;
+    padding: 8px 12px;
+    color: #000000 !important;
+    background-color: #ffffff !important;
+}
+
+html.dark .report-typography-content th,
+html.dark .report-typography-content td {
+    border: 1px solid #d1d5db !important;
+    color: #000000 !important;
+    background-color: #ffffff !important;
+}
+
+.report-typography-content a.evidence-link,
+.report-typography-content span.evidence-link,
+.report-doc-viewer a.evidence-link,
+.report-doc-viewer span.evidence-link {
+    color: #000000 !important;
+    font-weight: normal !important;
+    text-decoration: none !important;
+    cursor: pointer !important;
+    background-color: transparent !important;
+    display: inline !important;
+    padding: 0 !important;
+}
+
+.report-typography-content a.evidence-link:hover,
+.report-typography-content span.evidence-link:hover,
+.report-doc-viewer a.evidence-link:hover,
+.report-doc-viewer span.evidence-link:hover {
+    color: #0284c7 !important;
+    text-decoration: underline !important;
+}
+
+.report-typography-content blockquote {
+    border-left: 4px solid #0284c7;
+    padding-left: 1rem;
+    margin: 1em 0;
+    color: #4b5563 !important;
+    font-style: italic;
+    background-color: #f8fafc !important;
+}
+
+html.dark .report-typography-content blockquote {
+    color: #4b5563 !important;
+    background-color: #f8fafc !important;
+}
+
+.report-typography-content img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 0.5rem;
+    margin: 1em auto;
+}
