@@ -31,7 +31,7 @@
 .site-header-wrapper {
   position: sticky;
   top: 0;
-  z-index: 100;
+  z-index: 1000;
   box-shadow: 0 4px 20px rgba(115, 19, 40, 0.15);
 }
 
@@ -318,7 +318,9 @@
 .header-bottom-menu-bar {
   background-color: #580E1E;
   border-top: 1px solid rgba(253, 239, 214, 0.15);
-  overflow-x: auto;
+  overflow: visible;
+  position: relative;
+  z-index: 1001;
 }
 
 .menu-items-container {
@@ -326,6 +328,8 @@
   align-items: center;
   gap: 6px;
   padding: 8px 24px;
+  overflow: visible;
+  position: relative;
 }
 
 .nav-menu-link {
@@ -375,21 +379,36 @@
 .menu-item-dropdown-wrapper {
   position: relative;
   display: inline-block;
+  z-index: 1002;
+}
+
+.menu-item-dropdown-wrapper:hover {
+  z-index: 1005;
 }
 
 .menu-subcategories-dropdown {
   position: absolute;
   top: 100%;
   left: 0;
-  min-width: 230px;
+  min-width: 240px;
   background: #FFFFFF;
   border: 1px solid #F3DCB7;
   border-radius: 14px;
-  box-shadow: 0 10px 25px rgba(42, 16, 22, 0.18);
-  padding: 6px;
-  z-index: 1000;
+  box-shadow: 0 12px 30px rgba(42, 16, 22, 0.22);
+  padding: 8px;
+  z-index: 9999;
   display: none;
   animation: fadeIn 0.15s ease-out;
+  margin-top: 6px;
+}
+
+.menu-subcategories-dropdown::before {
+  content: '';
+  position: absolute;
+  top: -10px;
+  left: 0;
+  right: 0;
+  height: 10px;
 }
 
 .menu-item-dropdown-wrapper:hover .menu-subcategories-dropdown {
