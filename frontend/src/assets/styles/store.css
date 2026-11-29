@@ -13,15 +13,21 @@
 
 .store-container-inner {
   width: 100%;
-  max-width: 1740px;
+  max-width: 1680px;
   margin: 0 auto;
-  padding: 0 32px;
+  padding: 0 64px; /* Gấp đôi khoảng cách hai bên lề theo yêu cầu (từ 32px lên 64px) */
 }
 
 @media (min-width: 1920px) {
   .store-container-inner {
-    max-width: 1860px;
-    padding: 0 44px;
+    max-width: 1780px;
+    padding: 0 88px; /* Gấp đôi khoảng cách trên màn hình siêu rộng (từ 44px lên 88px) */
+  }
+}
+
+@media (max-width: 768px) {
+  .store-container-inner {
+    padding: 0 20px;
   }
 }
 

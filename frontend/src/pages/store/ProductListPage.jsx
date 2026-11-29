@@ -120,7 +120,7 @@ const ProductListPage = () => {
               : 'transparent'
           }} />
 
-          <div className="store-container-inner" style={{ position: 'relative', zIndex: 2, width: '100%', padding: '40px 32px' }}>
+          <div className="store-container-inner" style={{ position: 'relative', zIndex: 2, width: '100%', padding: '40px 64px' }}>
             <div style={{ maxWidth: '720px' }}>
               {(layoutConfig.bannerBadge || 'BỘ SƯU TẬP QUÀ TẶNG') && (
                 <div className="banner-badge-capsule" style={{ background: 'rgba(255, 255, 255, 0.95)', border: '1.5px solid #D4AF37', color: '#731328', boxShadow: '0 4px 15px rgba(0,0,0,0.1)' }}>
