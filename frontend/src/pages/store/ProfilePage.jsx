@@ -529,20 +529,20 @@ const ProfilePage = () => {
 
       {/* =========================================================================
           TAB 1: THÔNG TIN CÁ NHÂN (FORM TRẮNG - 6 MỤC CHIA 3 HÀNG, MỖI BÊN 3 CÁI)
-          Đã tăng khoảng cách thoáng đãng giữa nhãn và ô nhập liệu, giữa form và nút bấm
+          Chuẩn UI/UX: Tiêu đề gắn liền với ô nhập (6px), cách xa trường phía trên (26px)
           ========================================================================= */}
       {activeTab === 'profile' && (
-        <div className="solix-card max-w-3xl" style={{ padding: '30px 34px', marginBottom: '40px' }}>
-          <h3 style={{ fontSize: '18px', fontWeight: 900, color: '#731328', margin: '0 0 24px', fontFamily: 'var(--font-display)', borderBottom: '1px solid #F3DCB7', paddingBottom: '14px' }}>
+        <div className="solix-card max-w-3xl" style={{ padding: '32px 36px', marginBottom: '40px' }}>
+          <h3 style={{ fontSize: '18px', fontWeight: 900, color: '#731328', margin: '0 0 26px', fontFamily: 'var(--font-display)', borderBottom: '1px solid #F3DCB7', paddingBottom: '14px' }}>
             Hồ Sơ Tài Khoản Của Bạn
           </h3>
 
-          <form onSubmit={handleSaveProfile} className="space-y-6">
+          <form onSubmit={handleSaveProfile}>
             {/* Lưới 6 trường chia 3 hàng, mỗi bên 3 cái (2 cột cân xứng và thông thoáng) */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', columnGap: '28px', rowGap: '26px' }}>
               {/* Hàng 1 - Bên trái: Họ và tên */}
-              <div className="solix-field-group" style={{ margin: 0 }}>
-                <label className="solix-label" style={{ marginBottom: '8px' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', textAlign: 'left' }}>
+                <label style={{ fontSize: '12px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px', color: '#731328', display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
                   <User size={14} /> Họ và tên của bạn *
                 </label>
                 <input
@@ -552,13 +552,13 @@ const ProfilePage = () => {
                   onChange={(e) => setProfileForm({ ...profileForm, name: e.target.value })}
                   placeholder="Nhập họ và tên..."
                   className="solix-input"
-                  style={{ padding: '12px 16px' }}
+                  style={{ borderRadius: '12px', border: '1.5px solid #E8D2B4', background: '#FFFDF9', padding: '12px 16px', fontSize: '13.5px', color: '#2A1016' }}
                 />
               </div>
 
               {/* Hàng 1 - Bên phải: Số điện thoại */}
-              <div className="solix-field-group" style={{ margin: 0 }}>
-                <label className="solix-label" style={{ marginBottom: '8px' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', textAlign: 'left' }}>
+                <label style={{ fontSize: '12px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px', color: '#731328', display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
                   <Phone size={14} /> Số điện thoại liên hệ *
                 </label>
                 <input
@@ -568,13 +568,13 @@ const ProfilePage = () => {
                   onChange={(e) => setProfileForm({ ...profileForm, phone: e.target.value })}
                   placeholder="Ví dụ: 0988 888 888"
                   className="solix-input"
-                  style={{ padding: '12px 16px' }}
+                  style={{ borderRadius: '12px', border: '1.5px solid #E8D2B4', background: '#FFFDF9', padding: '12px 16px', fontSize: '13.5px', color: '#2A1016' }}
                 />
               </div>
 
               {/* Hàng 2 - Bên trái: Email đăng nhập */}
-              <div className="solix-field-group" style={{ margin: 0 }}>
-                <label className="solix-label" style={{ marginBottom: '8px' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', textAlign: 'left' }}>
+                <label style={{ fontSize: '12px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px', color: '#731328', display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
                   Email đăng nhập (Cố định)
                 </label>
                 <input
@@ -582,13 +582,13 @@ const ProfilePage = () => {
                   disabled
                   value={profileForm.email}
                   className="solix-input"
-                  style={{ background: '#F8F3EA', color: '#6B4E54', padding: '12px 16px' }}
+                  style={{ borderRadius: '12px', border: '1.5px solid #E8D2B4', background: '#F8F3EA', color: '#6B4E54', padding: '12px 16px', fontSize: '13.5px' }}
                 />
               </div>
 
               {/* Hàng 2 - Bên phải: Vai trò hệ thống */}
-              <div className="solix-field-group" style={{ margin: 0 }}>
-                <label className="solix-label" style={{ marginBottom: '8px' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', textAlign: 'left' }}>
+                <label style={{ fontSize: '12px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px', color: '#731328', display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
                   Vai trò trên hệ thống
                 </label>
                 <input
@@ -596,18 +596,20 @@ const ProfilePage = () => {
                   disabled
                   value={profileForm.role}
                   className="solix-input"
-                  style={{ background: '#F8F3EA', color: '#6B4E54', fontWeight: 700, padding: '12px 16px' }}
+                  style={{ borderRadius: '12px', border: '1.5px solid #E8D2B4', background: '#F8F3EA', color: '#6B4E54', fontWeight: 700, padding: '12px 16px', fontSize: '13.5px' }}
                 />
               </div>
 
               {/* Hàng 3 - Bên trái: Giới tính */}
-              <div className="solix-field-group" style={{ margin: 0 }}>
-                <label className="solix-label" style={{ marginBottom: '8px' }}>Giới tính</label>
+              <div style={{ display: 'flex', flexDirection: 'column', textAlign: 'left' }}>
+                <label style={{ fontSize: '12px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px', color: '#731328', display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
+                  Giới tính
+                </label>
                 <select
                   value={profileForm.gender}
                   onChange={(e) => setProfileForm({ ...profileForm, gender: e.target.value })}
                   className="solix-select"
-                  style={{ padding: '12px 16px' }}
+                  style={{ borderRadius: '12px', border: '1.5px solid #E8D2B4', background: '#FFFDF9', padding: '12px 16px', fontSize: '13.5px', color: '#2A1016' }}
                 >
                   <option value="Nam">Nam</option>
                   <option value="Nữ">Nữ</option>
@@ -616,25 +618,27 @@ const ProfilePage = () => {
               </div>
 
               {/* Hàng 3 - Bên phải: Ngày sinh */}
-              <div className="solix-field-group" style={{ margin: 0 }}>
-                <label className="solix-label" style={{ marginBottom: '8px' }}>Ngày sinh (Nhận quà tri ân sinh nhật)</label>
+              <div style={{ display: 'flex', flexDirection: 'column', textAlign: 'left' }}>
+                <label style={{ fontSize: '12px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px', color: '#731328', display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
+                  Ngày sinh (Nhận quà tri ân sinh nhật)
+                </label>
                 <input
                   type="date"
                   value={profileForm.birthday}
                   onChange={(e) => setProfileForm({ ...profileForm, birthday: e.target.value })}
                   className="solix-input"
-                  style={{ padding: '12px 16px' }}
+                  style={{ borderRadius: '12px', border: '1.5px solid #E8D2B4', background: '#FFFDF9', padding: '12px 16px', fontSize: '13.5px', color: '#2A1016' }}
                 />
               </div>
             </div>
 
             {/* Nút bấm lưu được tách riêng một khoảng thoáng rộng, không dính vào form */}
-            <div style={{ paddingTop: '24px', marginTop: '28px', borderTop: '1px solid #F3DCB7' }}>
+            <div style={{ paddingTop: '24px', marginTop: '30px', borderTop: '1px solid #F3DCB7' }}>
               <button
                 type="submit"
                 disabled={loading}
                 className="solix-btn-primary"
-                style={{ padding: '13px 32px', fontSize: '14px' }}
+                style={{ padding: '13px 34px', fontSize: '14px', borderRadius: '14px' }}
               >
                 <Save size={16} /> {loading ? 'Đang lưu...' : 'Lưu Thay Đổi Thông Tin'}
               </button>
@@ -822,10 +826,12 @@ const ProfilePage = () => {
 
                 {/* Body Cuộn Thoáng Đãng (Thanh trượt lọt thỏm cách xa góc bo) */}
                 <div className="solix-modal-body">
-                  <form id="address-modal-form" onSubmit={handleSaveAddressFromModal} className="space-y-5">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5">
-                      <div className="solix-field-group" style={{ margin: 0 }}>
-                        <label className="solix-label" style={{ marginBottom: '8px' }}>Tên người nhận quà *</label>
+                  <form id="address-modal-form" onSubmit={handleSaveAddressFromModal} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', columnGap: '20px', rowGap: '20px' }}>
+                      <div style={{ display: 'flex', flexDirection: 'column', textAlign: 'left' }}>
+                        <label style={{ fontSize: '12px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px', color: '#731328', display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
+                          Tên người nhận quà *
+                        </label>
                         <input
                           type="text"
                           required
@@ -833,12 +839,14 @@ const ProfilePage = () => {
                           value={addressForm.recipientName}
                           onChange={(e) => setAddressForm({ ...addressForm, recipientName: e.target.value })}
                           className="solix-input"
-                          style={{ padding: '12px 16px' }}
+                          style={{ borderRadius: '12px', border: '1.5px solid #E8D2B4', background: '#FFFDF9', padding: '12px 16px', fontSize: '13.5px', color: '#2A1016' }}
                         />
                       </div>
 
-                      <div className="solix-field-group" style={{ margin: 0 }}>
-                        <label className="solix-label" style={{ marginBottom: '8px' }}>Số điện thoại người nhận *</label>
+                      <div style={{ display: 'flex', flexDirection: 'column', textAlign: 'left' }}>
+                        <label style={{ fontSize: '12px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px', color: '#731328', display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
+                          Số điện thoại người nhận *
+                        </label>
                         <input
                           type="tel"
                           required
@@ -846,31 +854,35 @@ const ProfilePage = () => {
                           value={addressForm.phone}
                           onChange={(e) => setAddressForm({ ...addressForm, phone: e.target.value })}
                           className="solix-input"
-                          style={{ padding: '12px 16px' }}
+                          style={{ borderRadius: '12px', border: '1.5px solid #E8D2B4', background: '#FFFDF9', padding: '12px 16px', fontSize: '13.5px', color: '#2A1016' }}
                         />
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5">
-                      <div className="solix-field-group" style={{ margin: 0 }}>
-                        <label className="solix-label" style={{ marginBottom: '8px' }}>Tên nhãn gợi nhớ</label>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', columnGap: '20px', rowGap: '20px' }}>
+                      <div style={{ display: 'flex', flexDirection: 'column', textAlign: 'left' }}>
+                        <label style={{ fontSize: '12px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px', color: '#731328', display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
+                          Tên nhãn gợi nhớ
+                        </label>
                         <input
                           type="text"
                           placeholder="Ví dụ: Nhà riêng, Văn phòng công ty, Biệt thự..."
                           value={addressForm.label}
                           onChange={(e) => setAddressForm({ ...addressForm, label: e.target.value })}
                           className="solix-input"
-                          style={{ padding: '12px 16px' }}
+                          style={{ borderRadius: '12px', border: '1.5px solid #E8D2B4', background: '#FFFDF9', padding: '12px 16px', fontSize: '13.5px', color: '#2A1016' }}
                         />
                       </div>
 
-                      <div className="solix-field-group" style={{ margin: 0 }}>
-                        <label className="solix-label" style={{ marginBottom: '8px' }}>Loại địa điểm</label>
+                      <div style={{ display: 'flex', flexDirection: 'column', textAlign: 'left' }}>
+                        <label style={{ fontSize: '12px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px', color: '#731328', display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
+                          Loại địa điểm
+                        </label>
                         <select
                           value={addressForm.tag}
                           onChange={(e) => setAddressForm({ ...addressForm, tag: e.target.value })}
                           className="solix-select"
-                          style={{ padding: '12px 16px' }}
+                          style={{ borderRadius: '12px', border: '1.5px solid #E8D2B4', background: '#FFFDF9', padding: '12px 16px', fontSize: '13.5px', color: '#2A1016' }}
                         >
                           <option value="home">Nhà riêng / Căn hộ</option>
                           <option value="office">Văn phòng / Công ty</option>
@@ -880,14 +892,16 @@ const ProfilePage = () => {
                     </div>
 
                     {/* HÀNG CHỌN TỈNH THÀNH - QUẬN HUYỆN - PHƯỜNG XÃ CHUẨN MENU SELECT */}
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                      <div className="solix-field-group" style={{ margin: 0 }}>
-                        <label className="solix-label" style={{ marginBottom: '8px' }}>Tỉnh / Thành phố *</label>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', columnGap: '16px', rowGap: '16px' }}>
+                      <div style={{ display: 'flex', flexDirection: 'column', textAlign: 'left' }}>
+                        <label style={{ fontSize: '12px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px', color: '#731328', display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
+                          Tỉnh / Thành phố *
+                        </label>
                         <select
                           value={addressForm.province}
                           onChange={(e) => handleProvinceChange(e.target.value)}
                           className="solix-select"
-                          style={{ padding: '12px 16px' }}
+                          style={{ borderRadius: '12px', border: '1.5px solid #E8D2B4', background: '#FFFDF9', padding: '12px 16px', fontSize: '13.5px', color: '#2A1016' }}
                         >
                           {PROVINCE_NAMES.map((prov) => (
                             <option key={prov} value={prov}>{prov}</option>
@@ -895,13 +909,15 @@ const ProfilePage = () => {
                         </select>
                       </div>
 
-                      <div className="solix-field-group" style={{ margin: 0 }}>
-                        <label className="solix-label" style={{ marginBottom: '8px' }}>Quận / Huyện *</label>
+                      <div style={{ display: 'flex', flexDirection: 'column', textAlign: 'left' }}>
+                        <label style={{ fontSize: '12px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px', color: '#731328', display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
+                          Quận / Huyện *
+                        </label>
                         <select
                           value={addressForm.district}
                           onChange={(e) => handleDistrictChange(e.target.value)}
                           className="solix-select"
-                          style={{ padding: '12px 16px' }}
+                          style={{ borderRadius: '12px', border: '1.5px solid #E8D2B4', background: '#FFFDF9', padding: '12px 16px', fontSize: '13.5px', color: '#2A1016' }}
                         >
                           {getDistrictsByProvince(addressForm.province).map((dist) => (
                             <option key={dist} value={dist}>{dist}</option>
@@ -909,13 +925,15 @@ const ProfilePage = () => {
                         </select>
                       </div>
 
-                      <div className="solix-field-group" style={{ margin: 0 }}>
-                        <label className="solix-label" style={{ marginBottom: '8px' }}>Phường / Xã</label>
+                      <div style={{ display: 'flex', flexDirection: 'column', textAlign: 'left' }}>
+                        <label style={{ fontSize: '12px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px', color: '#731328', display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
+                          Phường / Xã
+                        </label>
                         <select
                           value={addressForm.ward}
                           onChange={(e) => setAddressForm({ ...addressForm, ward: e.target.value })}
                           className="solix-select"
-                          style={{ padding: '12px 16px' }}
+                          style={{ borderRadius: '12px', border: '1.5px solid #E8D2B4', background: '#FFFDF9', padding: '12px 16px', fontSize: '13.5px', color: '#2A1016' }}
                         >
                           {getWardsByDistrict(addressForm.province, addressForm.district).map((w) => (
                             <option key={w} value={w}>{w}</option>
@@ -924,8 +942,10 @@ const ProfilePage = () => {
                       </div>
                     </div>
 
-                    <div className="solix-field-group" style={{ margin: 0 }}>
-                      <label className="solix-label" style={{ marginBottom: '8px' }}>Số nhà, ngõ/ngách, tên đường chi tiết *</label>
+                    <div style={{ display: 'flex', flexDirection: 'column', textAlign: 'left' }}>
+                      <label style={{ fontSize: '12px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px', color: '#731328', display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
+                        Số nhà, ngõ/ngách, tên đường chi tiết *
+                      </label>
                       <input
                         type="text"
                         required
@@ -933,19 +953,21 @@ const ProfilePage = () => {
                         value={addressForm.streetAddress}
                         onChange={(e) => setAddressForm({ ...addressForm, streetAddress: e.target.value })}
                         className="solix-input"
-                        style={{ padding: '12px 16px' }}
+                        style={{ borderRadius: '12px', border: '1.5px solid #E8D2B4', background: '#FFFDF9', padding: '12px 16px', fontSize: '13.5px', color: '#2A1016' }}
                       />
                     </div>
 
-                    <div className="solix-field-group" style={{ margin: 0 }}>
-                      <label className="solix-label" style={{ marginBottom: '8px' }}>Ghi chú giao hàng</label>
+                    <div style={{ display: 'flex', flexDirection: 'column', textAlign: 'left' }}>
+                      <label style={{ fontSize: '12px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px', color: '#731328', display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
+                        Ghi chú giao hàng
+                      </label>
                       <input
                         type="text"
                         placeholder="Ví dụ: Giao giờ hành chính, gọi trước 15 phút"
                         value={addressForm.note}
                         onChange={(e) => setAddressForm({ ...addressForm, note: e.target.value })}
                         className="solix-input"
-                        style={{ padding: '12px 16px' }}
+                        style={{ borderRadius: '12px', border: '1.5px solid #E8D2B4', background: '#FFFDF9', padding: '12px 16px', fontSize: '13.5px', color: '#2A1016' }}
                       />
                     </div>
 
@@ -1002,9 +1024,11 @@ const ProfilePage = () => {
             Để bảo vệ thông tin tài khoản và đơn hàng của bạn, vui lòng không chia sẻ mật khẩu cho người khác.
           </p>
 
-          <form onSubmit={handleUpdatePassword} className="space-y-6">
-            <div className="solix-field-group">
-              <label className="solix-label" style={{ marginBottom: '8px' }}>Mật khẩu hiện tại *</label>
+          <form onSubmit={handleUpdatePassword}>
+            <div style={{ display: 'flex', flexDirection: 'column', textAlign: 'left', marginBottom: '24px' }}>
+              <label style={{ fontSize: '12px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px', color: '#731328', display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
+                Mật khẩu hiện tại *
+              </label>
               <div style={{ position: 'relative' }}>
                 <input
                   type={showPasswords ? 'text' : 'password'}
@@ -1013,7 +1037,7 @@ const ProfilePage = () => {
                   value={securityForm.password}
                   onChange={(e) => setSecurityForm({ ...securityForm, password: e.target.value })}
                   className="solix-input"
-                  style={{ padding: '12px 42px 12px 16px' }}
+                  style={{ borderRadius: '12px', border: '1.5px solid #E8D2B4', background: '#FFFDF9', padding: '12px 44px 12px 16px', fontSize: '13.5px', color: '#2A1016' }}
                 />
                 <button
                   type="button"
@@ -1025,9 +1049,11 @@ const ProfilePage = () => {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
-              <div className="solix-field-group" style={{ margin: 0 }}>
-                <label className="solix-label" style={{ marginBottom: '8px' }}>Mật khẩu mới (Tối thiểu 6 ký tự) *</label>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', columnGap: '28px', rowGap: '24px' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', textAlign: 'left' }}>
+                <label style={{ fontSize: '12px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px', color: '#731328', display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
+                  Mật khẩu mới (Tối thiểu 6 ký tự) *
+                </label>
                 <input
                   type={showPasswords ? 'text' : 'password'}
                   required
@@ -1035,12 +1061,14 @@ const ProfilePage = () => {
                   value={securityForm.newPassword}
                   onChange={(e) => setSecurityForm({ ...securityForm, newPassword: e.target.value })}
                   className="solix-input"
-                  style={{ padding: '12px 16px' }}
+                  style={{ borderRadius: '12px', border: '1.5px solid #E8D2B4', background: '#FFFDF9', padding: '12px 16px', fontSize: '13.5px', color: '#2A1016' }}
                 />
               </div>
 
-              <div className="solix-field-group" style={{ margin: 0 }}>
-                <label className="solix-label" style={{ marginBottom: '8px' }}>Xác nhận mật khẩu mới *</label>
+              <div style={{ display: 'flex', flexDirection: 'column', textAlign: 'left' }}>
+                <label style={{ fontSize: '12px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px', color: '#731328', display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
+                  Xác nhận mật khẩu mới *
+                </label>
                 <input
                   type={showPasswords ? 'text' : 'password'}
                   required
@@ -1048,12 +1076,12 @@ const ProfilePage = () => {
                   value={securityForm.confirmPassword}
                   onChange={(e) => setSecurityForm({ ...securityForm, confirmPassword: e.target.value })}
                   className="solix-input"
-                  style={{ padding: '12px 16px' }}
+                  style={{ borderRadius: '12px', border: '1.5px solid #E8D2B4', background: '#FFFDF9', padding: '12px 16px', fontSize: '13.5px', color: '#2A1016' }}
                 />
               </div>
             </div>
 
-            <div style={{ paddingTop: '24px', marginTop: '28px', borderTop: '1px solid #F3DCB7' }}>
+            <div style={{ paddingTop: '24px', marginTop: '30px', borderTop: '1px solid #F3DCB7' }}>
               <button
                 type="submit"
                 disabled={loading}
