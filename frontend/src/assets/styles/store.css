@@ -50,9 +50,9 @@
 
 .header-container {
   width: 100%;
-  max-width: 1740px;
+  max-width: 1680px;
   margin: 0 auto;
-  padding: 0 32px;
+  padding: 0 64px; /* Tăng gấp đôi khoảng cách hai bên lề (từ 32px lên 64px) đồng bộ với main */
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -61,8 +61,14 @@
 
 @media (min-width: 1920px) {
   .header-container {
-    max-width: 1860px;
-    padding: 0 44px;
+    max-width: 1780px;
+    padding: 0 88px;
+  }
+}
+
+@media (max-width: 768px) {
+  .header-container {
+    padding: 0 20px;
   }
 }
 
@@ -335,7 +341,9 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 8px 24px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  /* Kế thừa padding trái/phải 64px (và 88px ở màn rộng) từ .header-container để thẳng hàng với logo và main */
   overflow: visible;
   position: relative;
 }
