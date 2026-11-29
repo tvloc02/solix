@@ -9,25 +9,18 @@ import {
   LayoutDashboard, DollarSign, Users, Shield, Server,
   RotateCw, Sliders, BarChart3, ShoppingBag, FolderTree,
   UserCheck, CheckCircle2, ArrowUpRight, Cpu, HardDrive,
-  Activity, Clock, ChevronRight
+  Activity, Clock, ChevronRight, Database
 } from 'lucide-react';
 
 const AdminDashboard = () => {
   const [data, setData] = useState(null);
-  const [overview, setOverview] = useState(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
   const fetchDashboardData = async () => {
     try {
-      const [adminRes, overviewRes] = await Promise.all([
-        reportApi.getAdminDashboard(),
-        reportApi.getOverview().catch(() => ({ data: null }))
-      ]);
-      setData(adminRes.data || {});
-      if (overviewRes && overviewRes.data) {
-        setOverview(overviewRes.data);
-      }
+      const res = await reportApi.getAdminDashboard();
+      setData(res.data || {});
     } catch (err) {
       console.error('Error fetching admin dashboard data:', err);
     } finally {
@@ -49,61 +42,58 @@ const AdminDashboard = () => {
     return <Loading text="Đang đồng bộ dữ liệu quản trị tối cao..." />;
   }
 
-  const getActionBadge = (action) => {
+  const getActionBadgeStyle = (action) => {
     const act = (action || '').toUpperCase();
     if (act.includes('CREATE') || act.includes('ADD') || act.includes('INSERT')) {
-      return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+      return { background: '#ECFDF5', color: '#047857', borderColor: '#A7F3D0' };
     }
     if (act.includes('UPDATE') || act.includes('EDIT')) {
-      return 'bg-blue-50 text-blue-700 border-blue-200';
+      return { background: '#EFF6FF', color: '#1D4ED8', borderColor: '#BFDBFE' };
     }
     if (act.includes('DELETE') || act.includes('REMOVE')) {
-      return 'bg-rose-50 text-rose-700 border-rose-200';
+      return { background: '#FFF1F2', color: '#BE123C', borderColor: '#FECDD3' };
     }
     if (act.includes('LOGIN') || act.includes('AUTH')) {
-      return 'bg-amber-50 text-amber-700 border-amber-200';
+      return { background: '#FEF3C7', color: '#B45309', borderColor: '#FDE68A' };
     }
-    return 'bg-slate-100 text-slate-700 border-slate-200';
+    return { background: '#F1F5F9', color: '#334155', borderColor: '#CBD5E1' };
   };
 
-  const getRoleBadge = (role) => {
+  const getRoleBadgeStyle = (role) => {
     switch (role) {
       case 'admin':
-        return 'bg-purple-50 text-purple-700 border-purple-200 font-bold';
+        return { background: '#FAF5FF', color: '#7E22CE', borderColor: '#E9D5FF' };
       case 'manager':
-        return 'bg-blue-50 text-blue-700 border-blue-200 font-semibold';
+        return { background: '#EFF6FF', color: '#1D4ED8', borderColor: '#BFDBFE' };
       case 'staff':
-        return 'bg-emerald-50 text-emerald-700 border-emerald-200 font-medium';
+        return { background: '#ECFDF5', color: '#047857', borderColor: '#A7F3D0' };
       default:
-        return 'bg-slate-100 text-slate-600 border-slate-200';
+        return { background: '#F8FAFC', color: '#475569', borderColor: '#E2E8F0' };
     }
   };
 
   return (
-    <div className="space-y-6">
-      {/* 1. Header with Breadcrumbs and Actions */}
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '22px' }}>
+      {/* 1. Top Header Bar (No double breadcrumb: breadcrumbs={[]}) */}
       <PageHeader
         title="Bảng Điều Khiển Quản Trị Tối Cao"
         icon={LayoutDashboard}
-        breadcrumbs={[
-          { label: 'Tổng quan hệ thống' },
-          { label: 'Bảng điều khiển' }
-        ]}
+        breadcrumbs={[]}
         actions={
-          <div className="flex items-center gap-2.5">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
             <PageHeaderButton
               icon={RotateCw}
               label={refreshing ? "Đang đồng bộ..." : "Làm mới"}
               onClick={handleRefresh}
               disabled={refreshing}
             />
-            <Link to="/admin/reports">
+            <Link to="/admin/reports" style={{ textDecoration: 'none' }}>
               <PageHeaderButton
                 icon={BarChart3}
                 label="Báo cáo toàn diện"
               />
             </Link>
-            <Link to="/admin/settings">
+            <Link to="/admin/settings" style={{ textDecoration: 'none' }}>
               <PageHeaderButton
                 icon={Sliders}
                 label="Tùy biến hệ thống"
@@ -114,309 +104,304 @@ const AdminDashboard = () => {
         }
       />
 
-      {/* 2. Top Executive KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      {/* 2. Top Executive KPI Grid */}
+      <div className="dash-kpi-grid">
         {/* Doanh thu */}
-        <div className="mgmt-card hover:shadow-md transition-shadow relative overflow-hidden group">
-          <div className="flex items-start justify-between">
-            <div>
-              <span className="text-xs font-semibold text-[var(--mgmt-text-muted)] uppercase tracking-wider">
-                Tổng Doanh Thu Quà Tặng
-              </span>
-              <div className="text-2xl font-black text-[var(--mgmt-text-main)] mt-2 font-display">
-                {formatCurrency(data?.totalRevenue || 0)}
-              </div>
-              <div className="flex items-center gap-1.5 mt-2.5 text-xs text-emerald-600 font-semibold">
-                <ArrowUpRight className="w-3.5 h-3.5" />
-                <span>Hoạt động tích cực toàn hệ thống</span>
-              </div>
+        <div className="dash-kpi-card">
+          <div className="dash-kpi-info">
+            <span className="dash-kpi-label">Tổng Doanh Thu Quà Tặng</span>
+            <div className="dash-kpi-value">
+              {formatCurrency(data?.totalRevenue || 0)}
             </div>
-            <div className="w-12 h-12 rounded-2xl bg-blue-50 border border-blue-200 text-[var(--mgmt-accent)] flex items-center justify-center shrink-0">
-              <DollarSign className="w-6 h-6" />
+            <div className="dash-kpi-badge">
+              <ArrowUpRight size={14} />
+              <span>Hoạt động tích cực toàn hệ thống</span>
             </div>
+          </div>
+          <div className="dash-kpi-icon-box blue">
+            <DollarSign size={24} />
           </div>
         </div>
 
         {/* Khách hàng */}
-        <div className="mgmt-card hover:shadow-md transition-shadow relative overflow-hidden group">
-          <div className="flex items-start justify-between">
-            <div>
-              <span className="text-xs font-semibold text-[var(--mgmt-text-muted)] uppercase tracking-wider">
-                Khách Hàng Đăng Ký
-              </span>
-              <div className="text-2xl font-black text-[var(--mgmt-text-main)] mt-2 font-display">
-                {data?.customersCount || 0}
-              </div>
-              <div className="flex items-center gap-1.5 mt-2.5 text-xs text-[var(--mgmt-text-muted)]">
-                <span className="inline-block w-2 h-2 rounded-full bg-emerald-500"></span>
-                <span>Thành viên & Doanh nghiệp VIP</span>
-              </div>
+        <div className="dash-kpi-card">
+          <div className="dash-kpi-info">
+            <span className="dash-kpi-label">Khách Hàng Đăng Ký</span>
+            <div className="dash-kpi-value">
+              {data?.customersCount || 0}
             </div>
-            <div className="w-12 h-12 rounded-2xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center shrink-0">
-              <Users className="w-6 h-6" />
+            <div className="dash-kpi-badge muted">
+              <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#10B981', display: 'inline-block' }}></span>
+              <span>Thành viên & Doanh nghiệp VIP</span>
             </div>
+          </div>
+          <div className="dash-kpi-icon-box amber">
+            <Users size={24} />
           </div>
         </div>
 
         {/* Đội ngũ nhân sự */}
-        <div className="mgmt-card hover:shadow-md transition-shadow relative overflow-hidden group">
-          <div className="flex items-start justify-between">
-            <div>
-              <span className="text-xs font-semibold text-[var(--mgmt-text-muted)] uppercase tracking-wider">
-                Đội Ngũ Nhân Sự Quản Lý
+        <div className="dash-kpi-card">
+          <div className="dash-kpi-info">
+            <span className="dash-kpi-label">Đội Ngũ Nhân Sự Quản Lý</span>
+            <div className="dash-kpi-value">
+              {(data?.managersCount || 0) + (data?.staffCount || 0)}
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '8px' }}>
+              <span style={{ fontSize: '11px', fontWeight: 700, padding: '2px 8px', borderRadius: '6px', background: '#EFF6FF', color: '#1D4ED8', border: '1px solid #BFDBFE' }}>
+                {data?.managersCount || 0} Quản lý
               </span>
-              <div className="text-2xl font-black text-[var(--mgmt-text-main)] mt-2 font-display">
-                {(data?.managersCount || 0) + (data?.staffCount || 0)}
-              </div>
-              <div className="flex items-center gap-2 mt-2.5 text-xs">
-                <span className="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-bold border border-blue-200">
-                  {data?.managersCount || 0} Quản lý
-                </span>
-                <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold border border-emerald-200">
-                  {data?.staffCount || 0} Nhân viên
-                </span>
-              </div>
+              <span style={{ fontSize: '11px', fontWeight: 700, padding: '2px 8px', borderRadius: '6px', background: '#ECFDF5', color: '#047857', border: '1px solid #A7F3D0' }}>
+                {data?.staffCount || 0} Nhân viên
+              </span>
             </div>
-            <div className="w-12 h-12 rounded-2xl bg-indigo-50 border border-indigo-200 text-indigo-600 flex items-center justify-center shrink-0">
-              <Shield className="w-6 h-6" />
-            </div>
+          </div>
+          <div className="dash-kpi-icon-box indigo">
+            <Shield size={24} />
           </div>
         </div>
 
         {/* Hạ tầng & Vận hành */}
-        <div className="mgmt-card hover:shadow-md transition-shadow relative overflow-hidden group">
-          <div className="flex items-start justify-between">
-            <div>
-              <span className="text-xs font-semibold text-[var(--mgmt-text-muted)] uppercase tracking-wider">
-                Độ Ổn Định Hạ Tầng
-              </span>
-              <div className="text-2xl font-black text-emerald-600 mt-2 font-display">
-                {data?.systemHealth || '100%'}
-              </div>
-              <div className="flex items-center gap-1.5 mt-2.5 text-xs text-emerald-600 font-semibold">
-                <CheckCircle2 className="w-3.5 h-3.5" />
-                <span>Mọi dịch vụ vận hành thông suốt</span>
-              </div>
+        <div className="dash-kpi-card">
+          <div className="dash-kpi-info">
+            <span className="dash-kpi-label">Độ Ổn Định Hạ Tầng</span>
+            <div className="dash-kpi-value" style={{ color: '#059669' }}>
+              {data?.systemHealth || '100%'}
             </div>
-            <div className="w-12 h-12 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center shrink-0">
-              <Activity className="w-6 h-6" />
+            <div className="dash-kpi-badge">
+              <CheckCircle2 size={14} />
+              <span>Mọi dịch vụ vận hành thông suốt</span>
             </div>
+          </div>
+          <div className="dash-kpi-icon-box emerald">
+            <Activity size={24} />
           </div>
         </div>
       </div>
 
-      {/* 3. Phím tắt quản trị nhanh (Quick Operational Shortcuts) */}
-      <div className="mgmt-card">
-        <div className="flex items-center justify-between mb-4 pb-3 border-b border-[var(--mgmt-border)]">
-          <div className="flex items-center gap-2.5">
-            <div className="w-2.5 h-2.5 rounded-full bg-[var(--mgmt-accent)]"></div>
-            <h3 className="text-sm font-extrabold text-[var(--mgmt-text-main)] uppercase tracking-wider">
-              Lối Tắt Tác Vụ Quản Trị Trọng Tâm
-            </h3>
+      {/* 3. Lối Tắt Tác Vụ Quản Trị Trọng Tâm */}
+      <div className="dash-shortcuts-card">
+        <div className="dash-card-header">
+          <div className="dash-card-title">
+            <span style={{ width: 10, height: 10, borderRadius: '50%', background: 'var(--mgmt-accent, #2563EB)', display: 'inline-block' }}></span>
+            <span>LỐI TẮT TÁC VỤ QUẢN TRỊ TRỌNG TÂM</span>
           </div>
-          <span className="text-xs text-[var(--mgmt-text-muted)]">Truy cập tức thì các phân hệ cốt lõi</span>
+          <span className="dash-card-subtitle">Truy cập tức thì các phân hệ cốt lõi</span>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-          <Link
-            to="/admin/accounts"
-            className="flex flex-col items-center justify-center p-3.5 rounded-xl border border-[var(--mgmt-border)] hover:border-[var(--mgmt-accent)] hover:bg-[var(--mgmt-accent-subtle)] transition-all group text-center"
-          >
-            <div className="w-10 h-10 rounded-xl bg-blue-50 text-[var(--mgmt-accent)] flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
-              <UserCheck className="w-5 h-5" />
+        <div className="dash-shortcuts-grid">
+          <Link to="/admin/accounts" className="dash-shortcut-item">
+            <div className="dash-shortcut-icon" style={{ background: '#EFF6FF', color: '#2563EB' }}>
+              <UserCheck size={20} />
             </div>
-            <span className="text-xs font-bold text-[var(--mgmt-text-main)]">Quản lý Tài khoản</span>
-            <span className="text-[10px] text-[var(--mgmt-text-muted)] mt-0.5">Phân quyền người dùng</span>
+            <span className="dash-shortcut-title">Quản lý Tài khoản</span>
+            <span className="dash-shortcut-desc">Phân quyền người dùng</span>
           </Link>
 
-          <Link
-            to="/admin/categories"
-            className="flex flex-col items-center justify-center p-3.5 rounded-xl border border-[var(--mgmt-border)] hover:border-[var(--mgmt-accent)] hover:bg-[var(--mgmt-accent-subtle)] transition-all group text-center"
-          >
-            <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
-              <FolderTree className="w-5 h-5" />
+          <Link to="/admin/categories" className="dash-shortcut-item">
+            <div className="dash-shortcut-icon" style={{ background: '#FEF3C7', color: '#D97706' }}>
+              <FolderTree size={20} />
             </div>
-            <span className="text-xs font-bold text-[var(--mgmt-text-main)]">Menu & Danh mục</span>
-            <span className="text-[10px] text-[var(--mgmt-text-muted)] mt-0.5">Bố cục trang quà biếu</span>
+            <span className="dash-shortcut-title">Menu & Danh mục</span>
+            <span className="dash-shortcut-desc">Bố cục trang quà biếu</span>
           </Link>
 
-          <Link
-            to="/admin/products"
-            className="flex flex-col items-center justify-center p-3.5 rounded-xl border border-[var(--mgmt-border)] hover:border-[var(--mgmt-accent)] hover:bg-[var(--mgmt-accent-subtle)] transition-all group text-center"
-          >
-            <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
-              <ShoppingBag className="w-5 h-5" />
+          <Link to="/admin/products" className="dash-shortcut-item">
+            <div className="dash-shortcut-icon" style={{ background: '#ECFDF5', color: '#059669' }}>
+              <ShoppingBag size={20} />
             </div>
-            <span className="text-xs font-bold text-[var(--mgmt-text-main)]">Quà tặng & Sản phẩm</span>
-            <span className="text-[10px] text-[var(--mgmt-text-muted)] mt-0.5">Kho hàng & Giá niêm yết</span>
+            <span className="dash-shortcut-title">Quà tặng & Sản phẩm</span>
+            <span className="dash-shortcut-desc">Kho hàng & Giá niêm yết</span>
           </Link>
 
-          <Link
-            to="/admin/reports"
-            className="flex flex-col items-center justify-center p-3.5 rounded-xl border border-[var(--mgmt-border)] hover:border-[var(--mgmt-accent)] hover:bg-[var(--mgmt-accent-subtle)] transition-all group text-center"
-          >
-            <div className="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
-              <BarChart3 className="w-5 h-5" />
+          <Link to="/admin/reports" className="dash-shortcut-item">
+            <div className="dash-shortcut-icon" style={{ background: '#FAF5FF', color: '#9333EA' }}>
+              <BarChart3 size={20} />
             </div>
-            <span className="text-xs font-bold text-[var(--mgmt-text-main)]">Báo cáo Toàn diện</span>
-            <span className="text-[10px] text-[var(--mgmt-text-muted)] mt-0.5">Doanh số 7 ngày & tháng</span>
+            <span className="dash-shortcut-title">Báo cáo Toàn diện</span>
+            <span className="dash-shortcut-desc">Doanh số 7 ngày & tháng</span>
           </Link>
 
-          <Link
-            to="/admin/settings"
-            className="flex flex-col items-center justify-center p-3.5 rounded-xl border border-[var(--mgmt-border)] hover:border-[var(--mgmt-accent)] hover:bg-[var(--mgmt-accent-subtle)] transition-all group text-center"
-          >
-            <div className="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
-              <Sliders className="w-5 h-5" />
+          <Link to="/admin/settings" className="dash-shortcut-item">
+            <div className="dash-shortcut-icon" style={{ background: '#FFF1F2', color: '#E11D48' }}>
+              <Sliders size={20} />
             </div>
-            <span className="text-xs font-bold text-[var(--mgmt-text-main)]">Tùy biến Bố cục</span>
-            <span className="text-[10px] text-[var(--mgmt-text-muted)] mt-0.5">Bảng màu & Cửa hàng</span>
+            <span className="dash-shortcut-title">Tùy biến Bố cục</span>
+            <span className="dash-shortcut-desc">Bảng màu & Cửa hàng</span>
           </Link>
 
-          <Link
-            to="/admin/audit-logs"
-            className="flex flex-col items-center justify-center p-3.5 rounded-xl border border-[var(--mgmt-border)] hover:border-[var(--mgmt-accent)] hover:bg-[var(--mgmt-accent-subtle)] transition-all group text-center"
-          >
-            <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
-              <Activity className="w-5 h-5" />
+          <Link to="/admin/audit-logs" className="dash-shortcut-item">
+            <div className="dash-shortcut-icon" style={{ background: '#EEF2FF', color: '#4F46E5' }}>
+              <Activity size={20} />
             </div>
-            <span className="text-xs font-bold text-[var(--mgmt-text-main)]">Nhật ký Audit Log</span>
-            <span className="text-[10px] text-[var(--mgmt-text-muted)] mt-0.5">Giám sát truy vết 24/7</span>
+            <span className="dash-shortcut-title">Nhật ký Audit Log</span>
+            <span className="dash-shortcut-desc">Giám sát truy vết 24/7</span>
           </Link>
         </div>
       </div>
 
       {/* 4. Infrastructure & Real-Time Operational Overview */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="dash-columns-grid">
         {/* Cột trái: Trạng thái máy chủ & kết nối kỹ thuật */}
-        <div className="mgmt-card">
-          <div className="flex items-center justify-between mb-4 pb-3 border-b border-[var(--mgmt-border)]">
-            <h3 className="text-sm font-extrabold text-[var(--mgmt-text-main)] flex items-center gap-2">
-              <Server className="w-4 h-4 text-[var(--mgmt-accent)]" />
+        <div style={{
+          background: 'var(--mgmt-card-bg, #FFFFFF)',
+          border: '1px solid var(--mgmt-border, #E2E8F0)',
+          borderRadius: '18px',
+          padding: '20px 22px',
+          boxShadow: 'var(--mgmt-shadow)'
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingBottom: '14px', marginBottom: '16px', borderBottom: '1px solid var(--mgmt-border, #F1F5F9)' }}>
+            <h3 style={{ fontSize: '13.5px', fontWeight: 800, color: 'var(--mgmt-text-main, #0F172A)', display: 'flex', alignItems: 'center', gap: '8px', margin: 0 }}>
+              <Server size={18} color="var(--mgmt-accent, #2563EB)" />
               <span>Hạ Tầng Kỹ Thuật Hệ Thống</span>
             </h3>
-            <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+            <span style={{ padding: '3px 9px', borderRadius: '999px', fontSize: '11px', fontWeight: 700, background: '#ECFDF5', color: '#047857', border: '1px solid #A7F3D0' }}>
               Online
             </span>
           </div>
 
-          <div className="space-y-3.5 text-xs">
-            <div className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-              <div className="flex items-center gap-2.5">
-                <DatabaseIcon className="w-4 h-4 text-emerald-600" />
+          <div className="dash-infra-list">
+            <div className="dash-infra-item">
+              <div className="dash-infra-item-left">
+                <div className="dash-infra-icon-box" style={{ background: '#ECFDF5', color: '#059669' }}>
+                  <Database size={16} />
+                </div>
                 <div>
-                  <div className="font-bold text-[var(--mgmt-text-main)]">MongoDB Cluster</div>
-                  <div className="text-[10px] text-[var(--mgmt-text-muted)]">v8.0 High-Performance</div>
+                  <div className="dash-infra-name">MongoDB Cluster</div>
+                  <div className="dash-infra-sub">v8.0 High-Performance</div>
                 </div>
               </div>
-              <span className="font-mono text-emerald-700 font-bold text-[11px]">Sẵn sàng (12ms)</span>
+              <span className="dash-infra-badge" style={{ background: '#ECFDF5', color: '#047857', border: '1px solid #A7F3D0' }}>
+                12ms
+              </span>
             </div>
 
-            <div className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-              <div className="flex items-center gap-2.5">
-                <Cpu className="w-4 h-4 text-blue-600" />
+            <div className="dash-infra-item">
+              <div className="dash-infra-item-left">
+                <div className="dash-infra-icon-box" style={{ background: '#EFF6FF', color: '#2563EB' }}>
+                  <Cpu size={16} />
+                </div>
                 <div>
-                  <div className="font-bold text-[var(--mgmt-text-main)]">Express REST API</div>
-                  <div className="text-[10px] text-[var(--mgmt-text-muted)]">Port 5000 / Daemon Active</div>
+                  <div className="dash-infra-name">Express REST API</div>
+                  <div className="dash-infra-sub">Port 5000 Active</div>
                 </div>
               </div>
-              <span className="font-mono text-blue-700 font-bold text-[11px]">Online (Port 5000)</span>
+              <span className="dash-infra-badge" style={{ background: '#EFF6FF', color: '#1D4ED8', border: '1px solid #BFDBFE' }}>
+                Port 5000
+              </span>
             </div>
 
-            <div className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-              <div className="flex items-center gap-2.5">
-                <HardDrive className="w-4 h-4 text-indigo-600" />
+            <div className="dash-infra-item">
+              <div className="dash-infra-item-left">
+                <div className="dash-infra-icon-box" style={{ background: '#EEF2FF', color: '#4F46E5' }}>
+                  <HardDrive size={16} />
+                </div>
                 <div>
-                  <div className="font-bold text-[var(--mgmt-text-main)]">AI Chatbot Engine</div>
-                  <div className="text-[10px] text-[var(--mgmt-text-muted)]">Solix Intelligence Assistant</div>
+                  <div className="dash-infra-name">AI Assistant Engine</div>
+                  <div className="dash-infra-sub">Solix Intelligence</div>
                 </div>
               </div>
-              <span className="font-mono text-indigo-700 font-bold text-[11px]">Gemini 2.5 Active</span>
+              <span className="dash-infra-badge" style={{ background: '#EEF2FF', color: '#4338CA', border: '1px solid #C7D2FE' }}>
+                Gemini 2.5
+              </span>
             </div>
 
-            <div className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-              <div className="flex items-center gap-2.5">
-                <Clock className="w-4 h-4 text-amber-600" />
+            <div className="dash-infra-item">
+              <div className="dash-infra-item-left">
+                <div className="dash-infra-icon-box" style={{ background: '#FEF3C7', color: '#D97706' }}>
+                  <Clock size={16} />
+                </div>
                 <div>
-                  <div className="font-bold text-[var(--mgmt-text-main)]">Thời gian hoạt động (Uptime)</div>
-                  <div className="text-[10px] text-[var(--mgmt-text-muted)]">Độ trễ phản hồi tối ưu</div>
+                  <div className="dash-infra-name">Độ Ổn Định Uptime</div>
+                  <div className="dash-infra-sub">Tự động giám sát liên tục</div>
                 </div>
               </div>
-              <span className="font-mono text-amber-700 font-bold text-[11px]">99.98%</span>
+              <span className="dash-infra-badge" style={{ background: '#FEF3C7', color: '#B45309', border: '1px solid #FDE68A' }}>
+                99.98%
+              </span>
             </div>
           </div>
         </div>
 
         {/* Cột giữa & phải: Nhật ký hoạt động gần nhất */}
-        <div className="lg:col-span-2 mgmt-card">
-          <div className="flex items-center justify-between mb-4 pb-3 border-b border-[var(--mgmt-border)]">
+        <div style={{
+          background: 'var(--mgmt-card-bg, #FFFFFF)',
+          border: '1px solid var(--mgmt-border, #E2E8F0)',
+          borderRadius: '18px',
+          padding: '20px 22px',
+          boxShadow: 'var(--mgmt-shadow)'
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingBottom: '14px', marginBottom: '16px', borderBottom: '1px solid var(--mgmt-border, #F1F5F9)' }}>
             <div>
-              <h3 className="text-sm font-extrabold text-[var(--mgmt-text-main)] flex items-center gap-2">
-                <Activity className="w-4 h-4 text-[var(--mgmt-accent)]" />
+              <h3 style={{ fontSize: '13.5px', fontWeight: 800, color: 'var(--mgmt-text-main, #0F172A)', display: 'flex', alignItems: 'center', gap: '8px', margin: 0 }}>
+                <Activity size={18} color="var(--mgmt-accent, #2563EB)" />
                 <span>Nhật Ký Thao Tác Hệ Thống Gần Nhất</span>
               </h3>
-              <p className="text-[11px] text-[var(--mgmt-text-muted)] mt-0.5">
-                Ghi nhận các thay đổi cấu hình, đơn hàng và danh mục theo thời gian thực
+              <p style={{ fontSize: '11px', color: 'var(--mgmt-text-muted, #64748B)', margin: '3px 0 0 0' }}>
+                Ghi nhận các thay đổi cấu hình, đơn hàng và danh mục thời gian thực
               </p>
             </div>
             <Link
               to="/admin/audit-logs"
-              className="inline-flex items-center gap-1 text-xs font-bold text-[var(--mgmt-accent)] hover:underline"
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '12px', fontWeight: 700, color: 'var(--mgmt-accent, #2563EB)', textDecoration: 'none' }}
             >
               <span>Xem toàn bộ</span>
-              <ChevronRight className="w-3.5 h-3.5" />
+              <ChevronRight size={14} />
             </Link>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs border-collapse">
+          <div className="dash-table-wrap">
+            <table className="dash-table">
               <thead>
-                <tr className="border-b border-[var(--mgmt-border)] bg-slate-50/70 text-[var(--mgmt-text-muted)]">
-                  <th className="py-2.5 px-3 font-bold">Hành động</th>
-                  <th className="py-2.5 px-3 font-bold">Người thực hiện</th>
-                  <th className="py-2.5 px-3 font-bold">Phân hệ</th>
-                  <th className="py-2.5 px-3 font-bold">Chi tiết thao tác</th>
-                  <th className="py-2.5 px-3 font-bold text-right">Thời gian</th>
+                <tr>
+                  <th>Hành động</th>
+                  <th>Người thực hiện</th>
+                  <th>Phân hệ</th>
+                  <th>Chi tiết thao tác</th>
+                  <th style={{ textAlign: 'right' }}>Thời gian</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[var(--mgmt-border)]">
+              <tbody>
                 {(!data?.recentLogs || data.recentLogs.length === 0) ? (
                   <tr>
-                    <td colSpan={5} className="py-8 text-center text-[var(--mgmt-text-muted)]">
+                    <td colSpan={5} style={{ padding: '30px', textAlign: 'center', color: 'var(--mgmt-text-muted, #64748B)' }}>
                       Chưa có ghi nhận nhật ký thao tác nào trong hệ thống.
                     </td>
                   </tr>
                 ) : (
-                  data.recentLogs.slice(0, 7).map((log, idx) => (
-                    <tr key={log._id || idx} className="hover:bg-slate-50/60 transition-colors">
-                      <td className="py-2.5 px-3 whitespace-nowrap">
-                        <span className={`px-2 py-0.5 rounded-md border font-mono text-[11px] font-bold ${getActionBadge(log.action)}`}>
-                          {log.action}
-                        </span>
-                      </td>
-                      <td className="py-2.5 px-3 whitespace-nowrap">
-                        <div className="flex items-center gap-2">
-                          <span className="font-bold text-[var(--mgmt-text-main)]">
+                  data.recentLogs.slice(0, 6).map((log, idx) => {
+                    const actStyle = getActionBadgeStyle(log.action);
+                    const roleStyle = getRoleBadgeStyle(log.userRole);
+
+                    return (
+                      <tr key={log._id || idx}>
+                        <td>
+                          <span className="action-pill" style={actStyle}>
+                            {log.action}
+                          </span>
+                        </td>
+                        <td>
+                          <span style={{ fontWeight: 700, color: 'var(--mgmt-text-main, #0F172A)' }}>
                             {log.userName || 'Hệ thống'}
                           </span>
-                          <span className={`px-1.5 py-0.2 rounded text-[10px] border ${getRoleBadge(log.userRole)}`}>
+                          <span className="role-pill" style={roleStyle}>
                             {log.userRole || 'Admin'}
                           </span>
-                        </div>
-                      </td>
-                      <td className="py-2.5 px-3 whitespace-nowrap">
-                        <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-mono text-[10px] font-bold uppercase">
-                          {log.module}
-                        </span>
-                      </td>
-                      <td className="py-2.5 px-3 text-[var(--mgmt-text-muted)] max-w-xs truncate" title={log.details}>
-                        {log.details || '—'}
-                      </td>
-                      <td className="py-2.5 px-3 text-right whitespace-nowrap font-mono text-[11px] text-[var(--mgmt-text-muted)]">
-                        {formatDate(log.createdAt)}
-                      </td>
-                    </tr>
-                  ))
+                        </td>
+                        <td>
+                          <span style={{ padding: '2px 6px', borderRadius: '4px', background: '#F1F5F9', color: '#475569', fontSize: '10.5px', fontWeight: 700, textTransform: 'uppercase', fontFamily: 'monospace' }}>
+                            {log.module}
+                          </span>
+                        </td>
+                        <td style={{ color: 'var(--mgmt-text-muted, #475569)', maxWidth: '300px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={log.details}>
+                          {log.details || '—'}
+                        </td>
+                        <td style={{ textAlign: 'right', whiteSpace: 'nowrap', color: 'var(--mgmt-text-muted, #64748B)', fontFamily: 'monospace', fontSize: '11px' }}>
+                          {formatDate(log.createdAt)}
+                        </td>
+                      </tr>
+                    );
+                  })
                 )}
               </tbody>
             </table>
@@ -426,14 +411,5 @@ const AdminDashboard = () => {
     </div>
   );
 };
-
-// Simple database icon component
-const DatabaseIcon = ({ className = 'w-4 h-4' }) => (
-  <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-    <ellipse cx="12" cy="5" rx="9" ry="3" strokeWidth="2" />
-    <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3" strokeWidth="2" />
-    <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" strokeWidth="2" />
-  </svg>
-);
 
 export default AdminDashboard;

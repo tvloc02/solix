@@ -5,7 +5,7 @@ import PageHeader, { PageHeaderButton } from '../../components/common/PageHeader
 import Loading from '../../components/common/Loading';
 import { 
   BarChart3, TrendingUp, DollarSign, ShoppingBag, 
-  Users, RotateCw, Calendar, ArrowUpRight, Award,
+  Users, RotateCw, ArrowUpRight, Award,
   PackageCheck, CreditCard, Sparkles, CheckCircle2,
   ChevronRight, Gift
 } from 'lucide-react';
@@ -15,7 +15,7 @@ const SystemReports = () => {
   const [report, setReport] = useState(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [selectedRange, setSelectedRange] = useState('7days'); // '7days', 'month', 'year'
+  const [selectedRange, setSelectedRange] = useState('7days');
   const [hoveredDay, setHoveredDay] = useState(null);
 
   const fetchReports = async () => {
@@ -43,7 +43,6 @@ const SystemReports = () => {
     return <Loading text="Đang tổng hợp số liệu báo cáo hoạt động & tài chính..." />;
   }
 
-  // Calculate highest revenue in chart for proportional height
   const chartItems = report?.chartData || [];
   const maxRevenue = Math.max(...chartItems.map(item => item.revenue || 0), 1000000);
   const total7DayRevenue = chartItems.reduce((acc, curr) => acc + (curr.revenue || 0), 0);
@@ -51,170 +50,161 @@ const SystemReports = () => {
   const bestDay = chartItems.reduce((best, curr) => (curr.revenue > (best?.revenue || 0) ? curr : best), chartItems[0]);
 
   return (
-    <div className="space-y-6">
-      {/* 1. Header with Breadcrumbs and Actions */}
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '22px' }}>
+      {/* 1. Header (No double breadcrumbs: breadcrumbs={[]}) */}
       <PageHeader
         title="Báo Cáo Toàn Diện Hoạt Động & Tài Chính"
         icon={BarChart3}
-        breadcrumbs={[
-          { label: 'Tổng quan hệ thống' },
-          { label: 'Báo cáo toàn diện' }
-        ]}
+        breadcrumbs={[]}
         actions={
-          <div className="flex items-center gap-2.5">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
             <PageHeaderButton
               icon={RotateCw}
               label={refreshing ? "Đang đồng bộ..." : "Làm mới"}
               onClick={handleRefresh}
               disabled={refreshing}
             />
-            <div className="inline-flex p-1 bg-slate-100 rounded-xl border border-[var(--mgmt-border)] text-xs font-bold">
-              <button
-                type="button"
-                onClick={() => setSelectedRange('7days')}
-                className={`px-3 py-1.5 rounded-lg transition-all ${selectedRange === '7days' ? 'bg-white text-[var(--mgmt-accent)] shadow-sm font-extrabold' : 'text-[var(--mgmt-text-muted)] hover:text-[var(--mgmt-text-main)]'}`}
-              >
-                7 Ngày qua
-              </button>
-              <button
-                type="button"
-                onClick={() => setSelectedRange('month')}
-                className={`px-3 py-1.5 rounded-lg transition-all ${selectedRange === 'month' ? 'bg-white text-[var(--mgmt-accent)] shadow-sm font-extrabold' : 'text-[var(--mgmt-text-muted)] hover:text-[var(--mgmt-text-main)]'}`}
-              >
-                Tháng này
-              </button>
-              <button
-                type="button"
-                onClick={() => setSelectedRange('year')}
-                className={`px-3 py-1.5 rounded-lg transition-all ${selectedRange === 'year' ? 'bg-white text-[var(--mgmt-accent)] shadow-sm font-extrabold' : 'text-[var(--mgmt-text-muted)] hover:text-[var(--mgmt-text-main)]'}`}
-              >
-                Cả năm 2026
-              </button>
+            <div style={{
+              display: 'inline-flex',
+              padding: '3px',
+              background: '#F1F5F9',
+              borderRadius: '12px',
+              border: '1px solid var(--mgmt-border, #E2E8F0)'
+            }}>
+              {['7days', 'month', 'year'].map(r => {
+                const label = r === '7days' ? '7 Ngày qua' : (r === 'month' ? 'Tháng này' : 'Năm 2026');
+                const isActive = selectedRange === r;
+                return (
+                  <button
+                    key={r}
+                    type="button"
+                    onClick={() => setSelectedRange(r)}
+                    style={{
+                      padding: '6px 12px',
+                      borderRadius: '9px',
+                      fontSize: '11.5px',
+                      fontWeight: isActive ? 800 : 600,
+                      border: 'none',
+                      background: isActive ? '#FFFFFF' : 'transparent',
+                      color: isActive ? 'var(--mgmt-accent, #2563EB)' : 'var(--mgmt-text-muted, #64748B)',
+                      boxShadow: isActive ? '0 1px 3px rgba(0,0,0,0.08)' : 'none',
+                      cursor: 'pointer',
+                      transition: 'all 0.15s ease'
+                    }}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
             </div>
           </div>
         }
       />
 
-      {/* 2. Top Metric Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      {/* 2. Top Metric Cards (dash-kpi-grid) */}
+      <div className="dash-kpi-grid">
         {/* Doanh thu tháng này */}
-        <div className="mgmt-card hover:shadow-md transition-shadow">
-          <div className="flex items-start justify-between">
-            <div>
-              <span className="text-xs font-semibold text-[var(--mgmt-text-muted)] uppercase tracking-wider">
-                Doanh Thu Tháng Này
-              </span>
-              <div className="text-2xl font-black text-[var(--mgmt-text-main)] mt-2 font-display">
-                {formatCurrency(report?.monthRevenue || 0)}
-              </div>
-              <div className="flex items-center gap-1.5 mt-2.5 text-xs text-emerald-600 font-semibold">
-                <ArrowUpRight className="w-3.5 h-3.5" />
-                <span>{report?.monthOrdersCount || 0} đơn hàng thành công</span>
-              </div>
+        <div className="dash-kpi-card">
+          <div className="dash-kpi-info">
+            <span className="dash-kpi-label">Doanh Thu Tháng Này</span>
+            <div className="dash-kpi-value">
+              {formatCurrency(report?.monthRevenue || 0)}
             </div>
-            <div className="w-12 h-12 rounded-2xl bg-blue-50 border border-blue-200 text-[var(--mgmt-accent)] flex items-center justify-center shrink-0">
-              <DollarSign className="w-6 h-6" />
+            <div className="dash-kpi-badge">
+              <ArrowUpRight size={14} />
+              <span>{report?.monthOrdersCount || 0} đơn hàng thành công</span>
             </div>
+          </div>
+          <div className="dash-kpi-icon-box blue">
+            <DollarSign size={24} />
           </div>
         </div>
 
         {/* Doanh thu hôm nay */}
-        <div className="mgmt-card hover:shadow-md transition-shadow">
-          <div className="flex items-start justify-between">
-            <div>
-              <span className="text-xs font-semibold text-[var(--mgmt-text-muted)] uppercase tracking-wider">
-                Doanh Thu Hôm Nay
-              </span>
-              <div className="text-2xl font-black text-[var(--mgmt-accent)] mt-2 font-display">
-                {formatCurrency(report?.todayRevenue || 0)}
-              </div>
-              <div className="flex items-center gap-1.5 mt-2.5 text-xs text-blue-600 font-semibold">
-                <PackageCheck className="w-3.5 h-3.5" />
-                <span>{report?.todayOrdersCount || 0} đơn đã tiếp nhận xử lý</span>
-              </div>
+        <div className="dash-kpi-card">
+          <div className="dash-kpi-info">
+            <span className="dash-kpi-label">Doanh Thu Hôm Nay</span>
+            <div className="dash-kpi-value" style={{ color: 'var(--mgmt-accent, #2563EB)' }}>
+              {formatCurrency(report?.todayRevenue || 0)}
             </div>
-            <div className="w-12 h-12 rounded-2xl bg-sky-50 border border-sky-200 text-sky-600 flex items-center justify-center shrink-0">
-              <TrendingUp className="w-6 h-6" />
+            <div className="dash-kpi-badge" style={{ color: '#2563EB' }}>
+              <PackageCheck size={14} />
+              <span>{report?.todayOrdersCount || 0} đơn đã tiếp nhận xử lý</span>
             </div>
+          </div>
+          <div className="dash-kpi-icon-box emerald">
+            <TrendingUp size={24} />
           </div>
         </div>
 
-        {/* Tổng số lượng khách hàng */}
-        <div className="mgmt-card hover:shadow-md transition-shadow">
-          <div className="flex items-start justify-between">
-            <div>
-              <span className="text-xs font-semibold text-[var(--mgmt-text-muted)] uppercase tracking-wider">
-                Tổng Số Lượng Khách Hàng
-              </span>
-              <div className="text-2xl font-black text-[var(--mgmt-text-main)] mt-2 font-display">
-                {report?.totalCustomers || 0}
-              </div>
-              <div className="flex items-center gap-1.5 mt-2.5 text-xs text-emerald-600 font-semibold">
-                <CheckCircle2 className="w-3.5 h-3.5" />
-                <span>Đã kích hoạt tài khoản hệ thống</span>
-              </div>
+        {/* Khách hàng */}
+        <div className="dash-kpi-card">
+          <div className="dash-kpi-info">
+            <span className="dash-kpi-label">Tổng Khách Hàng Đăng Ký</span>
+            <div className="dash-kpi-value">
+              {report?.totalCustomers || 0}
             </div>
-            <div className="w-12 h-12 rounded-2xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center shrink-0">
-              <Users className="w-6 h-6" />
+            <div className="dash-kpi-badge muted">
+              <CheckCircle2 size={14} color="#10B981" />
+              <span>Đã kích hoạt tài khoản hệ thống</span>
             </div>
+          </div>
+          <div className="dash-kpi-icon-box amber">
+            <Users size={24} />
           </div>
         </div>
 
-        {/* Sản phẩm quà tặng đang niêm yết */}
-        <div className="mgmt-card hover:shadow-md transition-shadow">
-          <div className="flex items-start justify-between">
-            <div>
-              <span className="text-xs font-semibold text-[var(--mgmt-text-muted)] uppercase tracking-wider">
-                Sản Phẩm Quà Biếu Niêm Yết
-              </span>
-              <div className="text-2xl font-black text-[var(--mgmt-text-main)] mt-2 font-display">
-                {report?.totalProducts || 0}
-              </div>
-              <div className="flex items-center gap-1.5 mt-2.5 text-xs text-purple-600 font-semibold">
-                <Gift className="w-3.5 h-3.5" />
-                <span>Hộp quà & Giỏ Tết cao cấp</span>
-              </div>
+        {/* Sản phẩm quà biếu */}
+        <div className="dash-kpi-card">
+          <div className="dash-kpi-info">
+            <span className="dash-kpi-label">Sản Phẩm Quà Biếu Niêm Yết</span>
+            <div className="dash-kpi-value">
+              {report?.totalProducts || 0}
             </div>
-            <div className="w-12 h-12 rounded-2xl bg-purple-50 border border-purple-200 text-purple-600 flex items-center justify-center shrink-0">
-              <ShoppingBag className="w-6 h-6" />
+            <div className="dash-kpi-badge" style={{ color: '#7E22CE' }}>
+              <Gift size={14} />
+              <span>Hộp quà & Giỏ Tết cao cấp</span>
             </div>
+          </div>
+          <div className="dash-kpi-icon-box purple">
+            <ShoppingBag size={24} />
           </div>
         </div>
       </div>
 
       {/* 3. Main Revenue Chart Card */}
-      <div className="mgmt-card">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[var(--mgmt-border)] mb-6">
+      <div className="reports-chart-box">
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '12px', paddingBottom: '16px', marginBottom: '20px', borderBottom: '1px solid var(--mgmt-border, #F1F5F9)' }}>
           <div>
-            <div className="flex items-center gap-2">
-              <div className="w-2.5 h-2.5 rounded-full bg-[var(--mgmt-accent)]"></div>
-              <h3 className="text-base font-extrabold text-[var(--mgmt-text-main)]">
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <span style={{ width: 10, height: 10, borderRadius: '50%', background: 'var(--mgmt-accent, #2563EB)', display: 'inline-block' }}></span>
+              <h3 style={{ fontSize: '15px', fontWeight: 800, color: 'var(--mgmt-text-main, #0F172A)', margin: 0 }}>
                 Biểu Đồ Doanh Thu & Số Lượng Đơn 7 Ngày Gần Nhất
               </h3>
             </div>
-            <p className="text-xs text-[var(--mgmt-text-muted)] mt-1">
+            <p style={{ fontSize: '11.5px', color: 'var(--mgmt-text-muted, #64748B)', margin: '4px 0 0 0' }}>
               Dữ liệu tăng trưởng doanh số tính theo chu kỳ tuần hiện tại (Đơn vị tính: VNĐ)
             </p>
           </div>
 
-          <div className="flex items-center gap-4 text-xs font-semibold">
-            <div className="flex items-center gap-1.5 text-[var(--mgmt-text-muted)]">
-              <span className="w-3 h-3 rounded bg-[var(--mgmt-accent)] inline-block"></span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '14px', fontSize: '12px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--mgmt-text-muted, #64748B)', fontWeight: 600 }}>
+              <span style={{ width: 12, height: 12, borderRadius: '4px', background: 'var(--mgmt-accent, #2563EB)', display: 'inline-block' }}></span>
               <span>Doanh thu ngày</span>
             </div>
-            <div className="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold">
+            <div style={{ padding: '4px 10px', borderRadius: '8px', background: '#ECFDF5', color: '#047857', border: '1px solid #A7F3D0', fontWeight: 700 }}>
               Đỉnh tuần: {bestDay?.day || 'T7'} ({formatCurrency(bestDay?.revenue || 0)})
             </div>
           </div>
         </div>
 
-        {/* Visual Bar Chart with high contrast & smooth gradients */}
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 items-end">
-          {/* Bars Column (span 3) */}
-          <div className="lg:col-span-3">
-            <div className="h-64 flex items-end justify-between gap-3 sm:gap-6 pt-8 pb-2 px-2 border-b border-[var(--mgmt-border)]">
+        {/* Visual Bar Chart Grid */}
+        <div className="reports-chart-grid">
+          {/* Chart Column */}
+          <div>
+            <div className="reports-bars-wrapper">
               {chartItems.map((item, idx) => {
-                const heightPercent = Math.max(12, Math.round((item.revenue / maxRevenue) * 100));
+                const heightPercent = Math.max(14, Math.round((item.revenue / maxRevenue) * 100));
                 const isHovered = hoveredDay === idx;
                 const isBest = bestDay?.day === item.day;
 
@@ -223,157 +213,165 @@ const SystemReports = () => {
                     key={idx}
                     onMouseEnter={() => setHoveredDay(idx)}
                     onMouseLeave={() => setHoveredDay(null)}
-                    className="flex-1 flex flex-col items-center gap-2 h-full justify-end cursor-pointer group"
+                    className="reports-bar-col"
                   >
-                    {/* Floating Value Tooltip on hover */}
-                    <div className={`transition-all text-center ${isHovered ? 'opacity-100 scale-105' : 'opacity-85'}`}>
-                      <span className={`text-[11px] font-mono font-bold block ${isBest ? 'text-[var(--mgmt-accent)] font-extrabold' : 'text-[var(--mgmt-text-main)]'}`}>
+                    {/* Tooltip text above bar */}
+                    <div style={{ textAlign: 'center', transition: 'all 0.15s ease', transform: isHovered ? 'scale(1.08)' : 'scale(1)' }}>
+                      <span style={{ fontSize: '11px', fontFamily: 'monospace', fontWeight: 800, color: isBest ? 'var(--mgmt-accent, #2563EB)' : 'var(--mgmt-text-main, #0F172A)', display: 'block' }}>
                         {(item.revenue / 1000000).toFixed(1)}M
                       </span>
-                      <span className="text-[10px] text-[var(--mgmt-text-muted)] font-medium block">
+                      <span style={{ fontSize: '10px', color: 'var(--mgmt-text-muted, #64748B)', display: 'block', fontWeight: 500 }}>
                         {item.orders || 0} đơn
                       </span>
                     </div>
 
-                    {/* Bar */}
+                    {/* Bar visual */}
                     <div
-                      style={{ height: `${heightPercent}%` }}
-                      className={`w-full max-w-[56px] rounded-t-xl transition-all duration-300 relative ${
-                        isBest
-                          ? 'bg-gradient-to-t from-[var(--mgmt-navy)] to-[var(--mgmt-accent)] shadow-md shadow-blue-500/20'
-                          : 'bg-gradient-to-t from-slate-200 to-[var(--mgmt-accent)] opacity-85 group-hover:opacity-100'
-                      }`}
-                    >
-                      {isBest && (
-                        <div className="absolute -top-2 left-1/2 -translate-x-1/2 w-2 h-2 rounded-full bg-emerald-400 ring-2 ring-white"></div>
-                      )}
-                    </div>
+                      style={{
+                        height: `${heightPercent}%`,
+                        background: isBest
+                          ? 'linear-gradient(180deg, var(--mgmt-accent, #2563EB) 0%, var(--mgmt-navy, #1E3A8A) 100%)'
+                          : 'linear-gradient(180deg, #93C5FD 0%, #3B82F6 100%)'
+                      }}
+                      className={`reports-bar-inner ${isBest ? 'best' : ''}`}
+                    />
 
                     {/* Day label */}
-                    <span className={`text-xs font-bold transition-colors ${
-                      isBest ? 'text-[var(--mgmt-accent)] font-black' : 'text-[var(--mgmt-text-muted)] group-hover:text-[var(--mgmt-text-main)]'
-                    }`}>
+                    <span style={{
+                      fontSize: '12px',
+                      fontWeight: isBest ? 900 : 700,
+                      color: isBest ? 'var(--mgmt-accent, #2563EB)' : 'var(--mgmt-text-muted, #64748B)'
+                    }}>
                       {item.day}
                     </span>
                   </div>
                 );
               })}
             </div>
-            <div className="flex justify-between items-center text-[11px] text-[var(--mgmt-text-muted)] pt-3 px-2">
-              <span>Chu kỳ 7 ngày vừa qua</span>
-              <span>Được tính tự động từ cơ sở dữ liệu đơn hàng</span>
+
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '11px', color: 'var(--mgmt-text-muted, #64748B)', paddingTop: '10px' }}>
+              <span>Dữ liệu chu kỳ 7 ngày gần nhất</span>
+              <span>Cập nhật tự động từ cơ sở dữ liệu</span>
             </div>
           </div>
 
-          {/* Quick Stats Column (span 1) */}
-          <div className="space-y-3 p-4 rounded-2xl bg-slate-50 border border-[var(--mgmt-border)] text-xs">
-            <h4 className="font-extrabold text-[var(--mgmt-text-main)] flex items-center gap-1.5 pb-2 border-b border-slate-200">
-              <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-              <span>Chỉ Số Hiệu Suất Tuần</span>
-            </h4>
+          {/* Quick Stats Sidebar */}
+          <div className="reports-sidebar-summary">
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', paddingBottom: '8px', borderBottom: '1px solid var(--mgmt-border, #E2E8F0)' }}>
+              <Sparkles size={16} color="#D97706" />
+              <span style={{ fontSize: '13px', fontWeight: 800, color: 'var(--mgmt-text-main, #0F172A)' }}>
+                Chỉ Số Hiệu Suất Tuần
+              </span>
+            </div>
 
-            <div>
-              <span className="text-[var(--mgmt-text-muted)] text-[11px]">Tổng doanh thu 7 ngày:</span>
-              <div className="text-base font-extrabold text-[var(--mgmt-text-main)] font-display mt-0.5">
+            <div className="reports-sidebar-item">
+              <span className="reports-sidebar-label">Tổng doanh thu 7 ngày:</span>
+              <div className="reports-sidebar-val" style={{ color: 'var(--mgmt-accent, #2563EB)' }}>
                 {formatCurrency(total7DayRevenue)}
               </div>
             </div>
 
-            <div>
-              <span className="text-[var(--mgmt-text-muted)] text-[11px]">Doanh thu trung bình / ngày:</span>
-              <div className="text-sm font-bold text-emerald-700 font-display mt-0.5">
+            <div className="reports-sidebar-item">
+              <span className="reports-sidebar-label">Doanh thu trung bình / ngày:</span>
+              <div className="reports-sidebar-val" style={{ color: '#059669' }}>
                 {formatCurrency(avgDailyRevenue)}
               </div>
             </div>
 
-            <div>
-              <span className="text-[var(--mgmt-text-muted)] text-[11px]">Tỷ lệ chuyển đổi đơn quà:</span>
-              <div className="text-sm font-bold text-blue-700 font-display mt-0.5">
+            <div className="reports-sidebar-item">
+              <span className="reports-sidebar-label">Tỷ lệ hoàn tất đơn hàng:</span>
+              <div className="reports-sidebar-val" style={{ color: '#4F46E5' }}>
                 98.6% Thành công
               </div>
             </div>
 
-            <div className="pt-2 border-t border-slate-200">
+            <div style={{ paddingTop: '8px', borderTop: '1px solid var(--mgmt-border, #E2E8F0)' }}>
               <Link
                 to="/admin/orders"
-                className="inline-flex items-center gap-1 font-bold text-[var(--mgmt-accent)] hover:underline text-xs"
+                style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '12px', fontWeight: 700, color: 'var(--mgmt-accent, #2563EB)', textDecoration: 'none' }}
               >
-                <span>Xem chi tiết danh sách đơn hàng</span>
-                <ChevronRight className="w-3 h-3" />
+                <span>Xem danh sách đơn hàng</span>
+                <ChevronRight size={14} />
               </Link>
             </div>
           </div>
         </div>
       </div>
 
-      {/* 4. Bottom Section: Popular Products & Operational Health */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      {/* 4. Bottom Section: Popular Products & Payment Breakdown */}
+      <div className="reports-bottom-grid">
         {/* Top 5 Best-Selling Gift Sets */}
-        <div className="lg:col-span-2 mgmt-card">
-          <div className="flex items-center justify-between pb-3 mb-4 border-b border-[var(--mgmt-border)]">
-            <div className="flex items-center gap-2">
-              <Award className="w-4 h-4 text-amber-500" />
-              <h3 className="text-sm font-extrabold text-[var(--mgmt-text-main)]">
+        <div style={{
+          background: 'var(--mgmt-card-bg, #FFFFFF)',
+          border: '1px solid var(--mgmt-border, #E2E8F0)',
+          borderRadius: '18px',
+          padding: '20px 22px',
+          boxShadow: 'var(--mgmt-shadow)'
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingBottom: '14px', marginBottom: '16px', borderBottom: '1px solid var(--mgmt-border, #F1F5F9)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <Award size={18} color="#D97706" />
+              <h3 style={{ fontSize: '13.5px', fontWeight: 800, color: 'var(--mgmt-text-main, #0F172A)', margin: 0 }}>
                 Sản Phẩm & Hộp Quà Tết Bán Chạy Nhất
               </h3>
             </div>
-            <Link to="/admin/products" className="text-xs text-[var(--mgmt-accent)] font-bold hover:underline">
+            <Link to="/admin/products" style={{ fontSize: '12px', fontWeight: 700, color: 'var(--mgmt-accent, #2563EB)', textDecoration: 'none' }}>
               Quản lý kho quà
             </Link>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs border-collapse">
+          <div className="dash-table-wrap">
+            <table className="dash-table">
               <thead>
-                <tr className="border-b border-[var(--mgmt-border)] bg-slate-50/70 text-[var(--mgmt-text-muted)]">
-                  <th className="py-2.5 px-3 font-bold">Sản phẩm quà biếu</th>
-                  <th className="py-2.5 px-3 font-bold">Danh mục</th>
-                  <th className="py-2.5 px-3 font-bold text-right">Đơn giá</th>
-                  <th className="py-2.5 px-3 font-bold text-center">Đánh giá</th>
-                  <th className="py-2.5 px-3 font-bold text-right">Trạng thái</th>
+                <tr>
+                  <th>Sản phẩm quà biếu</th>
+                  <th>Danh mục</th>
+                  <th style={{ textAlign: 'right' }}>Đơn giá</th>
+                  <th style={{ textAlign: 'center' }}>Đánh giá</th>
+                  <th style={{ textAlign: 'right' }}>Trạng thái</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[var(--mgmt-border)]">
+              <tbody>
                 {(!report?.popularProducts || report.popularProducts.length === 0) ? (
                   <tr>
-                    <td colSpan={5} className="py-8 text-center text-[var(--mgmt-text-muted)]">
+                    <td colSpan={5} style={{ padding: '30px', textAlign: 'center', color: 'var(--mgmt-text-muted, #64748B)' }}>
                       Chưa có dữ liệu sản phẩm bán chạy.
                     </td>
                   </tr>
                 ) : (
                   report.popularProducts.map((p, idx) => (
-                    <tr key={p._id || idx} className="hover:bg-slate-50/60 transition-colors">
-                      <td className="py-2.5 px-3">
-                        <div className="flex items-center gap-2.5">
+                    <tr key={p._id || idx}>
+                      <td>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                           {p.images && p.images[0] ? (
                             <img
                               src={p.images[0]}
                               alt={p.name}
-                              className="w-9 h-9 rounded-lg object-cover border border-[var(--mgmt-border)] shrink-0"
+                              style={{ width: '36px', height: '36px', borderRadius: '8px', objectFit: 'cover', border: '1px solid var(--mgmt-border, #E2E8F0)', flexShrink: 0 }}
                             />
                           ) : (
-                            <div className="w-9 h-9 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center font-bold text-xs shrink-0">
+                            <div style={{ width: '36px', height: '36px', borderRadius: '8px', background: '#FEF3C7', color: '#B45309', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: '11px', flexShrink: 0 }}>
                               SOL
                             </div>
                           )}
-                          <span className="font-bold text-[var(--mgmt-text-main)] line-clamp-1">
+                          <span style={{ fontWeight: 700, color: 'var(--mgmt-text-main, #0F172A)' }}>
                             {p.name}
                           </span>
                         </div>
                       </td>
-                      <td className="py-2.5 px-3 text-[var(--mgmt-text-muted)] whitespace-nowrap">
+                      <td style={{ color: 'var(--mgmt-text-muted, #64748B)', whiteSpace: 'nowrap' }}>
                         {p.category?.name || 'Giỏ Quà Tết'}
                       </td>
-                      <td className="py-2.5 px-3 font-mono font-bold text-[var(--mgmt-text-main)] text-right whitespace-nowrap">
+                      <td style={{ textAlign: 'right', fontWeight: 800, fontFamily: 'monospace', color: 'var(--mgmt-text-main, #0F172A)', whiteSpace: 'nowrap' }}>
                         {formatCurrency(p.price || 0)}
                       </td>
-                      <td className="py-2.5 px-3 text-center whitespace-nowrap">
-                        <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 font-bold border border-amber-200 text-[11px]">
+                      <td style={{ textAlign: 'center', whiteSpace: 'nowrap' }}>
+                        <span style={{ padding: '2px 8px', borderRadius: '999px', background: '#FEF3C7', color: '#92400E', border: '1px solid #FDE68A', fontSize: '11px', fontWeight: 700 }}>
                           ★ {p.rating || 5.0} ({p.reviewsCount || 0})
                         </span>
                       </td>
-                      <td className="py-2.5 px-3 text-right whitespace-nowrap">
-                        <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold border border-emerald-200 text-[10px]">
+                      <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
+                        <span style={{ padding: '2px 8px', borderRadius: '999px', background: '#ECFDF5', color: '#047857', border: '1px solid #A7F3D0', fontSize: '10.5px', fontWeight: 700 }}>
                           Còn hàng
                         </span>
                       </td>
@@ -386,51 +384,57 @@ const SystemReports = () => {
         </div>
 
         {/* Operational Overview & Payment Methods */}
-        <div className="mgmt-card">
-          <div className="flex items-center gap-2 pb-3 mb-4 border-b border-[var(--mgmt-border)]">
-            <CreditCard className="w-4 h-4 text-blue-600" />
-            <h3 className="text-sm font-extrabold text-[var(--mgmt-text-main)]">
+        <div style={{
+          background: 'var(--mgmt-card-bg, #FFFFFF)',
+          border: '1px solid var(--mgmt-border, #E2E8F0)',
+          borderRadius: '18px',
+          padding: '20px 22px',
+          boxShadow: 'var(--mgmt-shadow)'
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', paddingBottom: '14px', marginBottom: '16px', borderBottom: '1px solid var(--mgmt-border, #F1F5F9)' }}>
+            <CreditCard size={18} color="var(--mgmt-accent, #2563EB)" />
+            <h3 style={{ fontSize: '13.5px', fontWeight: 800, color: 'var(--mgmt-text-main, #0F172A)', margin: 0 }}>
               Phương Thức Thanh Toán
             </h3>
           </div>
 
-          <div className="space-y-3 text-xs">
-            <div className="p-3 rounded-xl bg-slate-50 border border-slate-100">
-              <div className="flex justify-between items-center mb-1.5">
-                <span className="font-bold text-[var(--mgmt-text-main)]">Chuyển khoản VietQR Pro</span>
-                <span className="font-mono text-xs font-bold text-blue-700">68%</span>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+            <div style={{ padding: '12px', borderRadius: '12px', background: 'var(--mgmt-bg, #F8FAFC)', border: '1px solid var(--mgmt-border, #E2E8F0)' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+                <span style={{ fontSize: '12px', fontWeight: 700, color: 'var(--mgmt-text-main, #0F172A)' }}>Chuyển khoản VietQR Pro</span>
+                <span style={{ fontFamily: 'monospace', fontSize: '12px', fontWeight: 800, color: '#1D4ED8' }}>68%</span>
               </div>
-              <div className="w-full bg-slate-200 rounded-full h-1.5 overflow-hidden">
-                <div className="bg-blue-600 h-1.5 rounded-full" style={{ width: '68%' }}></div>
-              </div>
-            </div>
-
-            <div className="p-3 rounded-xl bg-slate-50 border border-slate-100">
-              <div className="flex justify-between items-center mb-1.5">
-                <span className="font-bold text-[var(--mgmt-text-main)]">Thanh toán khi nhận (COD)</span>
-                <span className="font-mono text-xs font-bold text-emerald-700">24%</span>
-              </div>
-              <div className="w-full bg-slate-200 rounded-full h-1.5 overflow-hidden">
-                <div className="bg-emerald-600 h-1.5 rounded-full" style={{ width: '24%' }}></div>
+              <div style={{ width: '100%', height: '6px', background: '#E2E8F0', borderRadius: '999px', overflow: 'hidden' }}>
+                <div style={{ width: '68%', height: '100%', background: '#2563EB', borderRadius: '999px' }}></div>
               </div>
             </div>
 
-            <div className="p-3 rounded-xl bg-slate-50 border border-slate-100">
-              <div className="flex justify-between items-center mb-1.5">
-                <span className="font-bold text-[var(--mgmt-text-main)]">Thẻ Visa / MasterCard</span>
-                <span className="font-mono text-xs font-bold text-purple-700">8%</span>
+            <div style={{ padding: '12px', borderRadius: '12px', background: 'var(--mgmt-bg, #F8FAFC)', border: '1px solid var(--mgmt-border, #E2E8F0)' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+                <span style={{ fontSize: '12px', fontWeight: 700, color: 'var(--mgmt-text-main, #0F172A)' }}>Thanh toán khi nhận (COD)</span>
+                <span style={{ fontFamily: 'monospace', fontSize: '12px', fontWeight: 800, color: '#047857' }}>24%</span>
               </div>
-              <div className="w-full bg-slate-200 rounded-full h-1.5 overflow-hidden">
-                <div className="bg-purple-600 h-1.5 rounded-full" style={{ width: '8%' }}></div>
+              <div style={{ width: '100%', height: '6px', background: '#E2E8F0', borderRadius: '999px', overflow: 'hidden' }}>
+                <div style={{ width: '24%', height: '100%', background: '#059669', borderRadius: '999px' }}></div>
               </div>
             </div>
 
-            <div className="p-3 rounded-xl bg-amber-50/60 border border-amber-200 text-amber-900 mt-4">
-              <div className="font-bold mb-1 flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-amber-600" />
+            <div style={{ padding: '12px', borderRadius: '12px', background: 'var(--mgmt-bg, #F8FAFC)', border: '1px solid var(--mgmt-border, #E2E8F0)' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+                <span style={{ fontSize: '12px', fontWeight: 700, color: 'var(--mgmt-text-main, #0F172A)' }}>Thẻ Visa / MasterCard</span>
+                <span style={{ fontFamily: 'monospace', fontSize: '12px', fontWeight: 800, color: '#7E22CE' }}>8%</span>
+              </div>
+              <div style={{ width: '100%', height: '6px', background: '#E2E8F0', borderRadius: '999px', overflow: 'hidden' }}>
+                <div style={{ width: '8%', height: '100%', background: '#9333EA', borderRadius: '999px' }}></div>
+              </div>
+            </div>
+
+            <div style={{ padding: '12px 14px', borderRadius: '12px', background: '#FEF3C7', border: '1px solid #FDE68A', marginTop: '6px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 800, fontSize: '11.5px', color: '#92400E', marginBottom: '4px' }}>
+                <Sparkles size={14} color="#D97706" />
                 <span>Mẹo tối ưu doanh số Tết:</span>
               </div>
-              <p className="text-[11px] text-amber-800 leading-relaxed">
+              <p style={{ fontSize: '11px', color: '#78350F', margin: 0, lineHeight: 1.5 }}>
                 Đơn hàng chuyển khoản VietQR tự động xác nhận giúp giảm 40% thời gian xử lý và đóng gói quà biếu.
               </p>
             </div>
