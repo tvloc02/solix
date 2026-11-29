@@ -18,12 +18,12 @@ const QUICK_COUPONS = [
 const CartPage = () => {
   const { cartItems, updateQuantity, removeFromCart, clearCart, subtotal } = useCart();
   const [couponCode, setCouponCode] = useState('');
-  const [appliedCoupon, setAppliedCoupon] = useState(null); // { code, discountAmount }
+  const [appliedCoupon, setAppliedCoupon] = useState(null);
   const [couponLoading, setCouponLoading] = useState(false);
   const [couponMsg, setCouponMsg] = useState({ text: '', type: '' });
   const navigate = useNavigate();
 
-  // Ngưỡng Freeship: 200,000 VND (đồng bộ theo backend order.service)
+  // Ngưỡng Freeship: 200,000 VND
   const FREESHIP_THRESHOLD = 200000;
   const deliveryFee = subtotal >= FREESHIP_THRESHOLD ? 0 : 15000;
   const freeshipProgress = Math.min(100, Math.round((subtotal / FREESHIP_THRESHOLD) * 100));
@@ -66,17 +66,17 @@ const CartPage = () => {
     setCouponMsg({ text: 'Đã hủy áp dụng mã giảm giá', type: 'info' });
   };
 
+  // Giỏ hàng trống
   if (cartItems.length === 0) {
     return (
       <div className="store-container-inner py-16">
-        {/* Breadcrumb */}
         <div className="solix-breadcrumb">
           <Link to="/">Trang chủ</Link>
           <ChevronRight size={14} />
           <span>Giỏ hàng</span>
         </div>
 
-        <div className="solix-card max-w-2xl mx-auto py-16 px-8 text-center" style={{ border: '2px dashed #E8D2B4' }}>
+        <div className="solix-card" style={{ maxWidth: '640px', margin: '40px auto', padding: '60px 30px', textAlign: 'center', border: '2px dashed #E8D2B4' }}>
           <div style={{
             width: '84px',
             height: '84px',
@@ -89,9 +89,9 @@ const CartPage = () => {
             margin: '0 auto 20px',
             color: '#731328'
           }}>
-            <ShoppingBag size={42} strokeWidth={1.75} />
+            <ShoppingBag size={40} strokeWidth={1.8} />
           </div>
-          <h2 style={{ fontSize: '24px', fontWeight: 900, color: '#731328', marginBottom: '8px', fontFamily: 'var(--font-display)' }}>
+          <h2 style={{ fontSize: '24px', fontWeight: 900, color: '#731328', marginBottom: '10px', fontFamily: 'var(--font-display)' }}>
             Giỏ Hàng Quà Tặng Đang Trống
           </h2>
           <p style={{ fontSize: '14px', color: '#6B4E54', maxWidth: '460px', margin: '0 auto 28px', lineHeight: 1.6 }}>
@@ -107,14 +107,14 @@ const CartPage = () => {
 
   return (
     <div className="store-container-inner store-page-spacing">
-      {/* Breadcrumb */}
+      {/* 1. Breadcrumb */}
       <div className="solix-breadcrumb">
         <Link to="/">Trang chủ</Link>
         <ChevronRight size={14} />
         <span>Giỏ hàng quà tặng</span>
       </div>
 
-      {/* Stepper Bar */}
+      {/* 2. Stepper Bar */}
       <div className="solix-stepper">
         <div className="solix-step-item active">
           <span className="solix-step-num">1</span>
@@ -132,10 +132,10 @@ const CartPage = () => {
         </div>
       </div>
 
-      {/* Header Bar */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '24px' }}>
+      {/* 3. Header Bar */}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '22px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <h1 style={{ fontSize: '26px', fontWeight: 900, color: '#731328', fontFamily: 'var(--font-display)', margin: 0 }}>
+          <h1 style={{ fontSize: '24px', fontWeight: 900, color: '#731328', fontFamily: 'var(--font-display)', margin: 0 }}>
             Giỏ Hàng Của Bạn
           </h1>
           <span style={{
@@ -143,11 +143,11 @@ const CartPage = () => {
             color: '#731328',
             fontWeight: 800,
             fontSize: '12px',
-            padding: '4px 10px',
+            padding: '3px 10px',
             borderRadius: '20px',
             border: '1px solid #E8D2B4'
           }}>
-            {cartItems.reduce((sum, item) => sum + item.quantity, 0)} món
+            {cartItems.reduce((sum, item) => sum + item.quantity, 0)} món quà
           </span>
         </div>
         <button
@@ -162,21 +162,27 @@ const CartPage = () => {
             alignItems: 'center',
             gap: '6px',
             cursor: 'pointer',
-            padding: '6px 10px',
+            padding: '6px 12px',
             borderRadius: '8px',
-            transition: 'color 0.2s'
+            transition: 'all 0.2s'
           }}
-          onMouseEnter={(e) => { e.currentTarget.style.color = '#BE123C'; }}
-          onMouseLeave={(e) => { e.currentTarget.style.color = '#8C5963'; }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.color = '#BE123C';
+            e.currentTarget.style.background = '#FFF1F2';
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.color = '#8C5963';
+            e.currentTarget.style.background = 'none';
+          }}
         >
           <Trash2 size={15} /> Xóa toàn bộ giỏ
         </button>
       </div>
 
-      {/* Main Content Layout */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* Left Column: Cart items list */}
-        <div className="lg:col-span-2 space-y-4">
+      {/* 4. MAIN BỐ CỤC 2 CỘT RÕ RÀNG: DANH SÁCH BÊN TRÁI - TỔNG TIỀN & NÚT BÊN PHẢI */}
+      <div className="solix-cart-grid">
+        {/* ===================== CỘT BÊN TRÁI: DANH SÁCH MÓN QUÀ ===================== */}
+        <div className="solix-cart-items-column">
           {cartItems.map((item) => {
             const itemImage = item.product?.images?.[0] || 'https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=300&q=80';
             const lineTotal = item.price * item.quantity;
@@ -184,14 +190,13 @@ const CartPage = () => {
             return (
               <div
                 key={`${item.product?._id}_${item.variantName}`}
-                className="solix-card"
-                style={{ padding: '18px 22px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '18px' }}
+                className="solix-cart-item-card"
               >
-                {/* Item Details */}
+                {/* Thông tin sản phẩm */}
                 <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flex: 1, minWidth: 0 }}>
                   <img
                     src={itemImage}
-                    alt={item.product?.name || 'Sản phẩm'}
+                    alt={item.product?.name || 'Sản phẩm quà'}
                     style={{
                       width: '76px',
                       height: '76px',
@@ -212,7 +217,7 @@ const CartPage = () => {
                         display: 'block',
                         marginBottom: '4px',
                         textDecoration: 'none',
-                        lineHeight: 1.3
+                        lineHeight: 1.35
                       }}
                       onMouseEnter={(e) => { e.currentTarget.style.color = '#731328'; }}
                       onMouseLeave={(e) => { e.currentTarget.style.color = '#2A1016'; }}
@@ -222,7 +227,7 @@ const CartPage = () => {
 
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '6px' }}>
                       <span style={{
-                        fontSize: '11.5px',
+                        fontSize: '11px',
                         fontWeight: 700,
                         background: '#FFF5E6',
                         color: '#92540C',
@@ -239,7 +244,7 @@ const CartPage = () => {
                       )}
                     </div>
 
-                    <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px' }}>
+                    <div style={{ display: 'flex', alignItems: 'baseline', gap: '6px' }}>
                       <span style={{ fontSize: '14px', fontWeight: 800, color: '#731328' }}>
                         {formatCurrency(item.price)}
                       </span>
@@ -248,8 +253,8 @@ const CartPage = () => {
                   </div>
                 </div>
 
-                {/* Quantity Controls & Line Total */}
-                <div style={{ display: 'flex', alignItems: 'center', gap: '20px', flexShrink: 0 }}>
+                {/* Bộ điều khiển số lượng, Thành tiền & Nút xóa */}
+                <div style={{ display: 'flex', alignItems: 'center', gap: '18px', flexShrink: 0 }}>
                   <div className="solix-qty-wrapper">
                     <button
                       type="button"
@@ -270,7 +275,7 @@ const CartPage = () => {
                     </button>
                   </div>
 
-                  <div style={{ minWidth: '100px', textAlign: 'right' }}>
+                  <div style={{ minWidth: '105px', textAlign: 'right' }}>
                     <div style={{ fontSize: '16px', fontWeight: 900, color: '#731328', fontFamily: 'var(--font-display)' }}>
                       {formatCurrency(lineTotal)}
                     </div>
@@ -286,7 +291,10 @@ const CartPage = () => {
                       cursor: 'pointer',
                       padding: '8px',
                       borderRadius: '8px',
-                      transition: 'all 0.2s'
+                      transition: 'all 0.2s',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center'
                     }}
                     onMouseEnter={(e) => {
                       e.currentTarget.style.color = '#BE123C';
@@ -305,45 +313,54 @@ const CartPage = () => {
             );
           })}
 
-          {/* Quick Gift Packaging Note banner */}
-          <div className="solix-card" style={{ background: '#FFFBF3', padding: '16px 20px', display: 'flex', alignItems: 'center', gap: '14px' }}>
-            <Gift size={24} style={{ color: '#731328', flexShrink: 0 }} />
+          {/* Banner đóng gói quà sang trọng */}
+          <div style={{
+            background: '#FFFDF9',
+            border: '1.5px solid #F3DCB7',
+            borderRadius: '16px',
+            padding: '16px 20px',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '14px',
+            boxShadow: '0 2px 10px rgba(115, 19, 40, 0.03)'
+          }}>
+            <div style={{ width: '40px', height: '40px', borderRadius: '10px', background: '#FDEFD6', color: '#731328', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              <Gift size={20} />
+            </div>
             <div style={{ fontSize: '13px', color: '#4A2028', lineHeight: 1.5 }}>
-              <strong style={{ color: '#731328' }}>Quà tặng Solix Gifts: </strong>
-              Mọi đơn hàng đều được đóng gói tỉ mỉ trong hộp quà thượng hạng, thắt nơ nhung đỏ và kèm theo thiệp chúc mừng năm mới trao tay.
+              <strong style={{ color: '#731328' }}>Quy cách đóng gói Solix Gifts: </strong>
+              Mọi set quà tặng đều được đóng gói tỉ mỉ trong hộp quà sơn mài/gỗ thượng hạng, thắt nơ lụa nhung đỏ và kèm theo thiệp chúc mừng năm mới.
             </div>
           </div>
 
-          <div style={{ display: 'flex', justifyContent: 'flex-start', paddingTop: '8px' }}>
-            <Link to="/products" className="solix-btn-outline" style={{ fontSize: '13px', padding: '10px 18px' }}>
-              <ArrowLeft size={15} /> Tiếp tục chọn thêm quà
+          {/* Nút quay lại chọn quà */}
+          <div style={{ display: 'flex', justifyContent: 'flex-start', paddingTop: '6px' }}>
+            <Link to="/products" className="solix-btn-outline" style={{ fontSize: '13px', padding: '10px 20px' }}>
+              <ArrowLeft size={15} /> Tiếp tục chọn thêm quà tặng
             </Link>
           </div>
         </div>
 
-        {/* Right Column: Order Summary & Checkout */}
-        <div>
-          <div className="solix-card sticky top-24" style={{ padding: '24px' }}>
-            <h3 style={{
-              fontSize: '18px',
-              fontWeight: 900,
-              color: '#731328',
-              marginBottom: '16px',
-              fontFamily: 'var(--font-display)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between'
-            }}>
-              <span>Tóm Tắt Đơn Hàng</span>
-              <Gift size={18} style={{ color: '#731328' }} />
-            </h3>
+        {/* ===================== CỘT BÊN PHẢI: TỔNG TIỀN & NÚT THANH TOÁN ===================== */}
+        <div className="solix-cart-summary-column">
+          <div className="solix-card" style={{ padding: '24px' }}>
+            {/* Header tóm tắt */}
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingBottom: '14px', marginBottom: '16px', borderBottom: '1px solid #F3DCB7' }}>
+              <h3 style={{ fontSize: '17px', fontWeight: 900, color: '#731328', fontFamily: 'var(--font-display)', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <ShoppingBag size={18} />
+                <span>Tóm Tắt Đơn Hàng</span>
+              </h3>
+              <span style={{ fontSize: '12px', fontWeight: 700, color: '#8C5963' }}>
+                {cartItems.reduce((sum, item) => sum + item.quantity, 0)} sản phẩm
+              </span>
+            </div>
 
-            {/* Smart Freeship Progress Bar */}
+            {/* Thanh tiến độ Freeship */}
             <div className="solix-freeship-bar">
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '12px', fontWeight: 700 }}>
                 <span style={{ color: deliveryFee === 0 ? '#15803D' : '#731328', display: 'flex', alignItems: 'center', gap: '5px' }}>
                   <Truck size={15} />
-                  {deliveryFee === 0 ? 'Chúc mừng! Bạn được MIỄN PHÍ GIAO HÀNG' : `Freeship cho đơn từ ${formatCurrency(FREESHIP_THRESHOLD)}`}
+                  {deliveryFee === 0 ? 'Bạn được MIỄN PHÍ VẬN CHUYỂN' : `Freeship cho đơn từ ${formatCurrency(FREESHIP_THRESHOLD)}`}
                 </span>
                 <span style={{ color: '#8C5963' }}>{freeshipProgress}%</span>
               </div>
@@ -352,15 +369,15 @@ const CartPage = () => {
               </div>
               {amountNeededForFreeship > 0 && (
                 <div style={{ fontSize: '11px', color: '#8C5963', marginTop: '6px' }}>
-                  Mua thêm <strong style={{ color: '#731328' }}>{formatCurrency(amountNeededForFreeship)}</strong> để nhận Freeship toàn quốc!
+                  Mua thêm <strong style={{ color: '#731328' }}>{formatCurrency(amountNeededForFreeship)}</strong> để freeship toàn quốc!
                 </div>
               )}
             </div>
 
-            {/* Coupon / Voucher Section */}
+            {/* Nhập mã giảm giá / Voucher */}
             <div style={{ marginBottom: '20px' }}>
               <label className="solix-label" style={{ marginBottom: '8px' }}>
-                <Tag size={13} /> Mã Giảm Giá & Voucher
+                <Tag size={13} /> Mã Ưu Đãi / Voucher
               </label>
 
               {appliedCoupon ? (
@@ -381,14 +398,14 @@ const CartPage = () => {
                     <div>
                       <span style={{ fontWeight: 800, color: '#166534', fontSize: '13px' }}>{appliedCoupon.code}</span>
                       <span style={{ fontSize: '11px', color: '#15803D', display: 'block' }}>
-                        Tiết kiệm: -{formatCurrency(appliedCoupon.discountAmount)}
+                        Giảm: -{formatCurrency(appliedCoupon.discountAmount)}
                       </span>
                     </div>
                   </div>
                   <button
                     type="button"
                     onClick={handleRemoveCoupon}
-                    style={{ background: 'none', border: 'none', color: '#DC2626', fontSize: '11px', fontWeight: 700, cursor: 'pointer' }}
+                    style={{ background: 'none', border: 'none', color: '#DC2626', fontSize: '11.5px', fontWeight: 700, cursor: 'pointer' }}
                   >
                     Gỡ bỏ
                   </button>
@@ -400,23 +417,23 @@ const CartPage = () => {
                     value={couponCode}
                     onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
                     onKeyDown={(e) => { if (e.key === 'Enter') handleApplyCoupon(); }}
-                    placeholder="Nhập mã (VD: TET2026)"
+                    placeholder="Mã ưu đãi (VD: TET2026)"
                     className="solix-input"
-                    style={{ textTransform: 'uppercase', padding: '9px 12px', fontSize: '12.5px' }}
+                    style={{ textTransform: 'uppercase', padding: '10px 12px', fontSize: '12.5px' }}
                   />
                   <button
                     type="button"
                     onClick={() => handleApplyCoupon()}
                     disabled={couponLoading}
                     className="solix-btn-primary"
-                    style={{ padding: '9px 16px', fontSize: '12.5px', whiteSpace: 'nowrap' }}
+                    style={{ padding: '10px 16px', fontSize: '12.5px', whiteSpace: 'nowrap' }}
                   >
                     {couponLoading ? '...' : 'Áp dụng'}
                   </button>
                 </div>
               )}
 
-              {/* Coupon message alert */}
+              {/* Thông báo coupon */}
               {couponMsg.text && (
                 <div style={{
                   fontSize: '11.5px',
@@ -428,7 +445,7 @@ const CartPage = () => {
                 </div>
               )}
 
-              {/* Quick Coupon Tags */}
+              {/* Gợi ý mã giảm giá nhanh */}
               <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
                 {QUICK_COUPONS.map((c) => (
                   <button
@@ -448,45 +465,48 @@ const CartPage = () => {
               </div>
             </div>
 
-            {/* Price Calculations */}
-            <div style={{ borderTop: '1px solid #F3DCB7', paddingTop: '16px', marginBottom: '20px' }}>
+            {/* Chi tiết tính toán chi phí */}
+            <div style={{ borderTop: '1px solid #F3DCB7', paddingTop: '16px', marginBottom: '22px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', color: '#6B4E54', marginBottom: '10px' }}>
-                <span>Tạm tính hàng hóa:</span>
+                <span>Tạm tính tiền hàng:</span>
                 <span style={{ fontWeight: 700, color: '#2A1016' }}>{formatCurrency(subtotal)}</span>
               </div>
 
               {discountAmount > 0 && (
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', color: '#BE123C', marginBottom: '10px' }}>
-                  <span>Ưu đãi voucher ({appliedCoupon?.code}):</span>
+                  <span>Chiết khấu Voucher:</span>
                   <span style={{ fontWeight: 800 }}>-{formatCurrency(discountAmount)}</span>
                 </div>
               )}
 
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', color: '#6B4E54', marginBottom: '14px' }}>
-                <span>Phí giao hàng:</span>
+                <span>Phí giao quà tận nơi:</span>
                 <span style={{ fontWeight: 700, color: deliveryFee === 0 ? '#15803D' : '#2A1016' }}>
-                  {deliveryFee === 0 ? 'Miễn phí giao hàng' : formatCurrency(deliveryFee)}
+                  {deliveryFee === 0 ? 'Miễn phí' : formatCurrency(deliveryFee)}
                 </span>
               </div>
 
+              {/* Dòng Tổng tiền thanh toán */}
               <div style={{
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'baseline',
                 borderTop: '1.5px dashed #E8D2B4',
-                paddingTop: '14px'
+                paddingTop: '16px'
               }}>
                 <div>
-                  <span style={{ fontSize: '14px', fontWeight: 800, color: '#2A1016', display: 'block' }}>Tổng thanh toán:</span>
-                  <span style={{ fontSize: '11px', color: '#A07881' }}>(Đã bao gồm VAT & Hộp quà)</span>
+                  <span style={{ fontSize: '14px', fontWeight: 800, color: '#2A1016', display: 'block' }}>
+                    Tổng Thanh Toán:
+                  </span>
+                  <span style={{ fontSize: '11px', color: '#A07881' }}>(Đã gồm VAT & Hộp quà VIP)</span>
                 </div>
-                <div style={{ fontSize: '24px', fontWeight: 900, color: '#731328', fontFamily: 'var(--font-display)' }}>
+                <div style={{ fontSize: '26px', fontWeight: 900, color: '#731328', fontFamily: 'var(--font-display)' }}>
                   {formatCurrency(finalTotal)}
                 </div>
               </div>
             </div>
 
-            {/* Checkout Button */}
+            {/* MỘT NÚT DUY NHẤT TO, SANG TRỌNG ĐỂ TIẾN HÀNH THANH TOÁN */}
             <button
               type="button"
               onClick={() => navigate('/checkout', {
@@ -496,24 +516,33 @@ const CartPage = () => {
                 }
               })}
               className="solix-btn-primary"
-              style={{ width: '100%', padding: '15px 20px', fontSize: '15px' }}
+              style={{
+                width: '100%',
+                padding: '16px 22px',
+                fontSize: '15.5px',
+                fontWeight: 800,
+                letterSpacing: '0.3px',
+                borderRadius: '16px',
+                boxShadow: '0 6px 20px rgba(115, 19, 40, 0.3)'
+              }}
             >
-              Tiến Hành Đặt Hàng <ArrowRight size={17} />
+              <span>Tiến Hành Đặt Hàng & Thanh Toán</span>
+              <ArrowRight size={18} strokeWidth={2.5} />
             </button>
 
-            {/* Quality Commitments */}
-            <div style={{ marginTop: '20px', paddingTop: '16px', borderTop: '1px solid #F3DCB7' }}>
+            {/* Các cam kết chất lượng của Solix */}
+            <div style={{ marginTop: '22px', paddingTop: '18px', borderTop: '1px solid #F3DCB7' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '11.5px', color: '#6B4E54', marginBottom: '8px' }}>
                 <ShieldCheck size={16} style={{ color: '#731328', flexShrink: 0 }} />
-                <span>100% quà tặng chính hãng, nguồn gốc rõ ràng</span>
+                <span>100% quà tặng chính hãng, xuất xứ rõ ràng</span>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '11.5px', color: '#6B4E54', marginBottom: '8px' }}>
                 <Truck size={16} style={{ color: '#731328', flexShrink: 0 }} />
-                <span>Giao hàng hỏa tốc trong 2 giờ tại Hà Nội & TP.HCM</span>
+                <span>Giao hỏa tốc 2 giờ tại Hà Nội & TP. Hồ Chí Minh</span>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '11.5px', color: '#6B4E54' }}>
                 <Gift size={16} style={{ color: '#731328', flexShrink: 0 }} />
-                <span>Tặng kèm thiệp chúc mừng và nơ lụa nhung sang trọng</span>
+                <span>Miễn phí in thiệp chúc Tết & thắt nơ lụa cao cấp</span>
               </div>
             </div>
           </div>
