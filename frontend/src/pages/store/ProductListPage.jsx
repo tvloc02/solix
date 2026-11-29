@@ -83,57 +83,181 @@ const ProductListPage = () => {
     }
   };
 
+  const currentCategory = categories.find((c) => c._id === activeCategory || c.slug === categoryParam);
+  const layoutConfig = currentCategory?.layoutConfig || {};
+  const isFullBanner = layoutConfig.layoutType === 'full-banner';
+  const isRightText = layoutConfig.layoutType === 'split' && layoutConfig.splitDirection === 'right-text';
+
   return (
     <div className="product-list-page-wrapper">
       {/* ============================================================
-          BANNER LỚN BÊN TRÊN (THEO YÊU CẦU CỦA NGƯỜI DÙNG)
+          BANNER BÊN TRÊN (HỖ TRỢ CẢ 2 BỐ CỤC: FULL-BANNER HOẶC SPLIT)
           ============================================================ */}
-      <section className="food-hero-banner">
-        <div className="store-container-inner">
-          <div className="banner-grid-layout">
-            {/* Banner Left Info */}
-            <div className="banner-text-side">
-              <div className="banner-badge-capsule">
-                <Sparkles className="w-4 h-4 text-[#731328]" />
-                <span>Bộ Sưu Tập Quà Biếu & Quà Tết 2026</span>
-              </div>
-              <h1 className="banner-main-heading">
-                Tuyệt Tác Quà Biếu <br />
-                <span className="heading-highlight">Trao Trọn Thành Ý</span>
+      {isFullBanner ? (
+        /* CHẾ ĐỘ 1: ẢNH BANNER TOÀN CHIỀU RỘNG */
+        <section
+          className="category-full-banner-hero"
+          style={{
+            position: 'relative',
+            width: '100%',
+            minHeight: layoutConfig.bannerHeight || '420px',
+            backgroundImage: `url(${layoutConfig.bannerImage || currentCategory?.image || 'https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=1920&q=80'})`,
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+            display: 'flex',
+            alignItems: 'center',
+            borderBottom: '3px solid #F3DCB7'
+          }}
+        >
+          {/* Lớp phủ mờ màu sắc theo cấu hình */}
+          <div style={{
+            position: 'absolute',
+            inset: 0,
+            background: layoutConfig.bannerOverlay === 'wine-dark'
+              ? 'linear-gradient(90deg, rgba(88, 14, 30, 0.92) 0%, rgba(115, 19, 40, 0.68) 50%, rgba(88, 14, 30, 0.35) 100%)'
+              : layoutConfig.bannerOverlay === 'subtle'
+              ? 'rgba(0, 0, 0, 0.42)'
+              : 'transparent'
+          }} />
+
+          <div className="store-container-inner" style={{ position: 'relative', zIndex: 2, width: '100%', padding: '40px 32px' }}>
+            <div style={{ maxWidth: '720px' }}>
+              {(layoutConfig.bannerBadge || 'BỘ SƯU TẬP QUÀ TẶNG') && (
+                <div className="banner-badge-capsule" style={{ background: 'rgba(255, 255, 255, 0.95)', border: '1.5px solid #D4AF37', color: '#731328', boxShadow: '0 4px 15px rgba(0,0,0,0.1)' }}>
+                  <Sparkles className="w-4 h-4 text-[#D97706]" />
+                  <span>{layoutConfig.bannerBadge || 'BỘ SƯU TẬP QUÀ TẶNG'}</span>
+                </div>
+              )}
+              <h1 className="banner-main-heading" style={{ color: '#FFFFFF', textShadow: '0 3px 12px rgba(0,0,0,0.45)', fontSize: '46px', fontWeight: 900, marginBottom: '14px' }}>
+                {layoutConfig.bannerTitle || currentCategory?.name || 'Bộ Sưu Tập Thượng Hạng'}
               </h1>
-              <p className="banner-description">
-                Đa dạng giỏ quà Tết cao cấp, hộp quà tất niên doanh nghiệp, rượu vang nhập khẩu và yến sào Khánh Hòa. Đóng gói hộp gấm sang trọng, xuất hóa đơn VAT và giao quà tận nơi đúng hẹn.
-              </p>
-
-              <div className="banner-promo-codes">
-                <div className="promo-tag-pill">
-                  <Tag className="w-4 h-4 text-[#731328]" />
-                  <span>Mã: <strong>TET2026</strong> (Chiết khấu 10% doanh nghiệp)</span>
+              {(layoutConfig.bannerSubtitle || currentCategory?.description) && (
+                <p className="banner-description" style={{ color: '#FDEFD6', fontSize: '16px', lineHeight: 1.6, opacity: 0.95, textShadow: '0 1px 6px rgba(0,0,0,0.4)', marginBottom: '20px' }}>
+                  {layoutConfig.bannerSubtitle || currentCategory?.description}
+                </p>
+              )}
+              {(layoutConfig.promoCode1 || layoutConfig.promoCode2) && (
+                <div className="banner-promo-codes" style={{ marginTop: '16px' }}>
+                  {layoutConfig.promoCode1 && (
+                    <div className="promo-tag-pill" style={{ background: '#FFFFFF', border: '1.5px dashed #731328', color: '#731328' }}>
+                      <Tag className="w-4 h-4 text-[#731328]" />
+                      <span>{layoutConfig.promoCode1}</span>
+                    </div>
+                  )}
+                  {layoutConfig.promoCode2 && (
+                    <div className="promo-tag-pill" style={{ background: '#FFFFFF', border: '1.5px dashed #731328', color: '#731328' }}>
+                      <Truck className="w-4 h-4 text-[#731328]" />
+                      <span>{layoutConfig.promoCode2}</span>
+                    </div>
+                  )}
                 </div>
-                <div className="promo-tag-pill">
-                  <Truck className="w-4 h-4 text-[#731328]" />
-                  <span>Mã: <strong>FREESHIP</strong> (Giao hàng toàn quốc)</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Banner Right Image Showcase */}
-            <div className="banner-visual-side">
-              <div className="hero-food-card-feature">
-                <img
-                  src="https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=800&q=80"
-                  alt="Giỏ quà tết thượng hạng"
-                  className="hero-feature-img"
-                />
-                <div className="hero-feature-badge">
-                  <span className="badge-title">Hộp Quà Tết Phú Quý VIP</span>
-                  <span className="badge-price">1.250.000 ₫</span>
-                </div>
-              </div>
+              )}
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      ) : (
+        /* CHẾ ĐỘ 2: BỐ CỤC CHIA ĐÔI (SPLIT SHOWCASE) - HỖ TRỢ ĐỔI HƯỚNG TRÁI / PHẢI */
+        <section className="food-hero-banner" style={{ background: 'linear-gradient(135deg, #FDFBF7 0%, #FFF5E4 45%, #F8E7C8 100%)', borderBottom: '2px solid #F3DCB7' }}>
+          <div className="store-container-inner">
+            <div className="banner-grid-layout" style={{ display: 'grid', gridTemplateColumns: isRightText ? '0.85fr 1.15fr' : '1.15fr 0.85fr', gap: '48px', alignItems: 'center' }}>
+              
+              {/* PHẦN CHỮ (VĂN BẢN TIÊU ĐỀ) */}
+              <div className="banner-text-side" style={{ order: isRightText ? 2 : 1 }}>
+                <div className="banner-badge-capsule" style={{ background: '#FFFFFF', border: '1.5px solid #D4AF37', color: '#731328', boxShadow: '0 4px 15px rgba(212, 175, 55, 0.15)' }}>
+                  <Sparkles className="w-4 h-4 text-[#D97706]" />
+                  <span>{layoutConfig.bannerBadge || 'Bộ Sưu Tập Quà Biếu & Quà Tết 2026'}</span>
+                </div>
+
+                <h1 className="banner-main-heading" style={{ fontSize: '44px', fontWeight: 900, color: '#731328', lineHeight: 1.18, marginBottom: '16px' }}>
+                  {layoutConfig.bannerTitle || (currentCategory ? currentCategory.name : (
+                    <>
+                      Tuyệt Tác Quà Biếu <br />
+                      <span className="heading-highlight" style={{ color: '#8C1A33', textDecoration: 'none', background: 'linear-gradient(135deg, #731328 0%, #B45309 100%)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
+                        Trao Trọn Thành Ý
+                      </span>
+                    </>
+                  ))}
+                </h1>
+
+                <p className="banner-description" style={{ fontSize: '15.5px', color: '#4A2028', lineHeight: 1.65, maxWidth: '640px', marginBottom: '24px' }}>
+                  {layoutConfig.bannerSubtitle || (currentCategory?.description || 'Đa dạng giỏ quà Tết cao cấp, hộp quà tất niên doanh nghiệp, rượu vang nhập khẩu và yến sào Khánh Hòa. Đóng gói hộp gấm sang trọng, xuất hóa đơn VAT và giao quà tận nơi đúng hẹn.')}
+                </p>
+
+                <div className="banner-promo-codes" style={{ display: 'flex', flexWrap: 'wrap', gap: '12px' }}>
+                  <div className="promo-tag-pill" style={{ background: '#FFFFFF', border: '1.5px dashed #731328', color: '#731328', boxShadow: '0 2px 8px rgba(115, 19, 40, 0.06)' }}>
+                    <Tag className="w-4 h-4 text-[#731328]" />
+                    <span>{layoutConfig.promoCode1 || 'Mã: TET2026 (Chiết khấu 10% doanh nghiệp)'}</span>
+                  </div>
+                  <div className="promo-tag-pill" style={{ background: '#FFFFFF', border: '1.5px dashed #731328', color: '#731328', boxShadow: '0 2px 8px rgba(115, 19, 40, 0.06)' }}>
+                    <Truck className="w-4 h-4 text-[#731328]" />
+                    <span>{layoutConfig.promoCode2 || 'Mã: FREESHIP (Giao hàng toàn quốc)'}</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* PHẦN ẢNH SẢN PHẨM NỔI BẬT */}
+              <div className="banner-visual-side" style={{ order: isRightText ? 1 : 2 }}>
+                <div className="hero-food-card-feature" style={{
+                  borderRadius: '26px',
+                  overflow: 'hidden',
+                  border: '4px solid #FFFFFF',
+                  boxShadow: '0 22px 48px -10px rgba(115, 19, 40, 0.22)',
+                  position: 'relative',
+                  background: '#FFFFFF'
+                }}>
+                  <img
+                    src={layoutConfig.featuredProductImage || currentCategory?.image || 'https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=800&q=80'}
+                    alt={layoutConfig.featuredProductName || 'Quà Tết Thượng Hạng'}
+                    className="hero-feature-img"
+                    style={{ width: '100%', height: '360px', objectFit: 'cover' }}
+                  />
+
+                  {/* Huy hiệu góc VIP */}
+                  <div style={{
+                    position: 'absolute',
+                    top: '16px',
+                    left: '16px',
+                    background: 'rgba(253, 239, 214, 0.95)',
+                    color: '#731328',
+                    padding: '5px 12px',
+                    borderRadius: '20px',
+                    fontSize: '11px',
+                    fontWeight: 800,
+                    boxShadow: '0 4px 10px rgba(0,0,0,0.15)',
+                    border: '1px solid #E6CA9E'
+                  }}>
+                    ★ TUYỆT PHẨM NỔI BẬT
+                  </div>
+
+                  <div className="hero-feature-badge" style={{
+                    position: 'absolute',
+                    bottom: '16px',
+                    left: '16px',
+                    right: '16px',
+                    background: 'rgba(115, 19, 40, 0.93)',
+                    backdropFilter: 'blur(8px)',
+                    color: '#FDEFD6',
+                    padding: '12px 20px',
+                    borderRadius: '16px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    border: '1px solid rgba(253, 239, 214, 0.35)'
+                  }}>
+                    <span className="badge-title" style={{ fontSize: '14px', fontWeight: 700 }}>
+                      {layoutConfig.featuredProductName || (currentCategory ? `${currentCategory.name} Phú Quý VIP` : 'Hộp Quà Tết Phú Quý VIP')}
+                    </span>
+                    <span className="badge-price" style={{ fontSize: '18px', fontWeight: 900, color: '#FFD166' }}>
+                      {(layoutConfig.featuredProductPrice || 1250000).toLocaleString('vi-VN')} ₫
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* ============================================================
           DANH SÁCH QUÀ CÁP & BỘ LỌC TÌM KIẾM

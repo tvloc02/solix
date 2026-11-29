@@ -22,7 +22,7 @@ const ManagementSidebar = () => {
     {
       group: 'Kinh doanh & Bán hàng',
       items: [
-        { to: '/admin/categories', label: 'Menu & Danh mục quà', icon: FolderTree },
+        { to: '/admin/categories', label: 'Danh mục', icon: FolderTree },
         { to: '/admin/products', label: 'Quà tặng & Sản phẩm', icon: Package },
         { to: '/admin/orders', label: 'Quản lý Đơn hàng', icon: ShoppingCart }
       ]
@@ -50,7 +50,7 @@ const ManagementSidebar = () => {
       group: 'Kinh doanh & Vận hành',
       items: [
         { to: '/manager', label: 'Dashboard Quản lý', icon: LayoutDashboard, end: true },
-        { to: '/manager/categories', label: 'Menu & Danh mục quà', icon: FolderTree },
+        { to: '/manager/categories', label: 'Danh mục', icon: FolderTree },
         { to: '/manager/products', label: 'Quà tặng & Sản phẩm', icon: Package },
         { to: '/manager/orders', label: 'Quản lý Đơn hàng', icon: ShoppingCart },
         { to: '/manager/coupons', label: 'Mã giảm giá', icon: Tag }
