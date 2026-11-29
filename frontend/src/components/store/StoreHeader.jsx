@@ -200,50 +200,52 @@ const StoreHeader = () => {
                   <ChevronDown size={13} style={{ opacity: 0.8 }} />
                 </button>
 
-                {/* Floating Avatar Dropdown Menu */}
+                {/* Floating Avatar Dropdown Menu (ĐỒNG BỘ MÀU VANG ĐỎ & KEM THEO TRANG BÁN HÀNG) */}
                 {isUserMenuOpen && (
                   <div
                     style={{
                       position: 'absolute',
                       top: 'calc(100% + 8px)',
                       right: 0,
-                      width: '230px',
+                      width: '240px',
                       background: '#FFFFFF',
-                      borderRadius: '12px',
-                      boxShadow: '0 12px 30px rgba(42, 16, 22, 0.22)',
-                      border: '1px solid #F3DCB7',
-                      padding: '6px',
+                      borderRadius: '14px',
+                      boxShadow: '0 12px 35px rgba(115, 19, 40, 0.22)',
+                      border: '1.5px solid #F3DCB7',
+                      padding: '8px',
                       zIndex: 99999,
                       animation: 'fadeIn 0.15s ease-out'
                     }}
                   >
                     {/* Header: User Info */}
-                    <div style={{ padding: '10px 12px', borderBottom: '1px solid #F1F5F9' }}>
-                      <div style={{ fontSize: '13.5px', fontWeight: 800, color: '#1E293B', lineHeight: '1.3' }}>
+                    <div style={{ padding: '10px 12px', borderBottom: '1px solid #F5E8D3' }}>
+                      <div style={{ fontSize: '13.5px', fontWeight: 800, color: '#2A1016', lineHeight: '1.3' }}>
                         {user.name}
                       </div>
-                      <div style={{ fontSize: '11px', color: '#64748B', marginTop: '2px', wordBreak: 'break-all' }}>
+                      <div style={{ fontSize: '11.5px', color: '#6B4E54', marginTop: '2px', wordBreak: 'break-all' }}>
                         {user.email || 'locvt@solixgifts.vn'}
                       </div>
-                      <div style={{ marginTop: '6px' }}>
+                      <div style={{ marginTop: '8px' }}>
                         <span style={{
-                          display: 'inline-block',
-                          padding: '2px 8px',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '4px',
+                          padding: '3px 10px',
                           borderRadius: '12px',
-                          fontSize: '10px',
+                          fontSize: '11px',
                           fontWeight: 700,
-                          background: isStaffOrAdmin ? '#EFF6FF' : '#F1F5F9',
-                          color: isStaffOrAdmin ? '#1D4ED8' : '#475569',
-                          border: isStaffOrAdmin ? '1px solid #BFDBFE' : '1px solid #E2E8F0'
+                          background: '#FDEFD6',
+                          color: '#731328',
+                          border: '1px solid #E6CA9E'
                         }}>
-                          {user.role === 'admin' ? 'Quản trị viên (Admin)' : user.role === 'manager' ? 'Quản lý cửa hàng' : user.role === 'staff' ? 'Nhân viên hỗ trợ' : 'Khách hàng'}
+                          ★ {user.role === 'admin' ? 'Quản trị viên (Admin)' : user.role === 'manager' ? 'Quản lý cửa hàng' : user.role === 'staff' ? 'Nhân viên hỗ trợ' : 'Khách hàng'}
                         </span>
                       </div>
                     </div>
 
                     {/* Links */}
-                    <div style={{ padding: '4px 0' }}>
-                      {/* NÚT TRANG QUẢN TRỊ HIỂN THỊ KHI BẤM VÀO AVATAR */}
+                    <div style={{ padding: '6px 0' }}>
+                      {/* NÚT TRANG QUẢN TRỊ CÙNG TÔNG MÀU ĐỎ RƯỢU VANG & VÀNG KEM */}
                       {isStaffOrAdmin && (
                         <Link
                           to={adminUrl}
@@ -252,18 +254,28 @@ const StoreHeader = () => {
                             display: 'flex',
                             alignItems: 'center',
                             gap: '10px',
-                            padding: '9px 12px',
-                            borderRadius: '8px',
+                            padding: '10px 12px',
+                            borderRadius: '10px',
                             fontSize: '13px',
-                            fontWeight: 700,
-                            color: '#1E40AF',
-                            background: '#EFF6FF',
+                            fontWeight: 800,
+                            color: '#FDEFD6',
+                            background: 'linear-gradient(135deg, #731328 0%, #8C1A33 100%)',
                             textDecoration: 'none',
-                            marginBottom: '4px',
-                            border: '1px solid #DBEAFE'
+                            marginBottom: '6px',
+                            border: '1px solid #580E1E',
+                            boxShadow: '0 2px 8px rgba(115, 19, 40, 0.25)',
+                            transition: 'all 0.2s ease'
+                          }}
+                          onMouseEnter={(e) => {
+                            e.currentTarget.style.background = 'linear-gradient(135deg, #8C1A33 0%, #9B223B 100%)';
+                            e.currentTarget.style.transform = 'translateY(-1px)';
+                          }}
+                          onMouseLeave={(e) => {
+                            e.currentTarget.style.background = 'linear-gradient(135deg, #731328 0%, #8C1A33 100%)';
+                            e.currentTarget.style.transform = 'translateY(0)';
                           }}
                         >
-                          <Building2 size={16} color="#2563EB" />
+                          <Building2 size={16} color="#FFD166" />
                           <span>Trang Quản Trị</span>
                         </Link>
                       )}
@@ -277,16 +289,24 @@ const StoreHeader = () => {
                           gap: '10px',
                           padding: '8px 12px',
                           borderRadius: '8px',
-                          fontSize: '12.5px',
+                          fontSize: '13px',
                           fontWeight: 600,
-                          color: '#334155',
+                          color: '#2A1016',
                           textDecoration: 'none',
-                          transition: 'background 0.15s ease'
+                          transition: 'all 0.15s ease'
                         }}
-                        onMouseEnter={(e) => e.currentTarget.style.background = '#F8FAFC'}
-                        onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.background = '#FFF9ED';
+                          e.currentTarget.style.color = '#731328';
+                          e.currentTarget.style.paddingLeft = '16px';
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.background = 'transparent';
+                          e.currentTarget.style.color = '#2A1016';
+                          e.currentTarget.style.paddingLeft = '12px';
+                        }}
                       >
-                        <User size={15} color="#64748B" />
+                        <User size={15} color="#731328" />
                         <span>Thông tin tài khoản</span>
                       </Link>
 
@@ -299,22 +319,30 @@ const StoreHeader = () => {
                           gap: '10px',
                           padding: '8px 12px',
                           borderRadius: '8px',
-                          fontSize: '12.5px',
+                          fontSize: '13px',
                           fontWeight: 600,
-                          color: '#334155',
+                          color: '#2A1016',
                           textDecoration: 'none',
-                          transition: 'background 0.15s ease'
+                          transition: 'all 0.15s ease'
                         }}
-                        onMouseEnter={(e) => e.currentTarget.style.background = '#F8FAFC'}
-                        onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.background = '#FFF9ED';
+                          e.currentTarget.style.color = '#731328';
+                          e.currentTarget.style.paddingLeft = '16px';
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.background = 'transparent';
+                          e.currentTarget.style.color = '#2A1016';
+                          e.currentTarget.style.paddingLeft = '12px';
+                        }}
                       >
-                        <ShoppingBag size={15} color="#64748B" />
+                        <ShoppingBag size={15} color="#731328" />
                         <span>Đơn hàng của tôi</span>
                       </Link>
                     </div>
 
                     {/* Logout */}
-                    <div style={{ borderTop: '1px solid #F1F5F9', paddingTop: '4px', marginTop: '2px' }}>
+                    <div style={{ borderTop: '1px solid #F5E8D3', paddingTop: '4px', marginTop: '2px' }}>
                       <button
                         type="button"
                         onClick={() => { setIsUserMenuOpen(false); logout(); }}
@@ -325,18 +353,25 @@ const StoreHeader = () => {
                           width: '100%',
                           padding: '8px 12px',
                           borderRadius: '8px',
-                          fontSize: '12.5px',
-                          fontWeight: 600,
-                          color: '#DC2626',
+                          fontSize: '13px',
+                          fontWeight: 700,
+                          color: '#731328',
                           background: 'transparent',
                           border: 'none',
                           cursor: 'pointer',
-                          textAlign: 'left'
+                          textAlign: 'left',
+                          transition: 'all 0.15s ease'
                         }}
-                        onMouseEnter={(e) => e.currentTarget.style.background = '#FEF2F2'}
-                        onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.background = 'rgba(115, 19, 40, 0.08)';
+                          e.currentTarget.style.paddingLeft = '16px';
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.background = 'transparent';
+                          e.currentTarget.style.paddingLeft = '12px';
+                        }}
                       >
-                        <LogOut size={15} />
+                        <LogOut size={15} color="#731328" />
                         <span>Đăng xuất</span>
                       </button>
                     </div>
