@@ -106,7 +106,7 @@ const CartPage = () => {
   }
 
   return (
-    <div className="store-container-inner py-8">
+    <div className="store-container-inner store-page-spacing">
       {/* Breadcrumb */}
       <div className="solix-breadcrumb">
         <Link to="/">Trang chủ</Link>

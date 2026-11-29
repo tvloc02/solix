@@ -9,13 +9,11 @@ import {
   QrCode, Gift, FileText, ChevronRight, User, Phone, MapPin,
   Sparkles, AlertCircle, ArrowLeft, Building, HelpCircle
 } from 'lucide-react';
-
-const VIETNAM_PROVINCES = [
-  'Hà Nội', 'TP. Hồ Chí Minh', 'Đà Nẵng', 'Hải Phòng', 'Cần Thơ',
-  'Quảng Ninh', 'Bắc Ninh', 'Hải Dương', 'Nam Định', 'Thái Bình',
-  'Thanh Hóa', 'Nghệ An', 'Huế', 'Khánh Hòa', 'Lâm Đồng',
-  'Bình Dương', 'Đồng Nai', 'Bà Rịa - Vũng Tàu', 'An Giang', 'Kiên Giang'
-];
+import {
+  PROVINCE_NAMES,
+  getDistrictsByProvince,
+  getWardsByDistrict
+} from '../../utils/vietnamLocations';
 
 const CheckoutPage = () => {
   const { cartItems, subtotal, clearCart } = useCart();
@@ -26,26 +24,53 @@ const CheckoutPage = () => {
   const couponCode = location.state?.couponCode || '';
   const passedDiscount = location.state?.discountAmount || 0;
 
-  // Lấy danh sách địa chỉ đã lưu trong profile (nếu có)
-  const savedAddresses = (() => {
-    try {
-      const saved = localStorage.getItem('solix_saved_addresses');
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
-  })();
+  // Lấy danh sách địa chỉ đã lưu từ CSDL (user.addresses) hoặc local cache
+  const savedAddresses = (user?.addresses && user.addresses.length > 0)
+    ? user.addresses
+    : (() => {
+        try {
+          const saved = localStorage.getItem('solix_saved_addresses');
+          return saved ? JSON.parse(saved) : [];
+        } catch {
+          return [];
+        }
+      })();
+
+  const defaultProv = 'Hà Nội';
+  const initialDistricts = getDistrictsByProvince(defaultProv);
+  const initialWards = getWardsByDistrict(defaultProv, initialDistricts[0]);
 
   const [form, setForm] = useState({
     fullName: user?.name || '',
     phone: user?.phone || '',
-    province: 'Hà Nội',
-    district: '',
-    ward: '',
+    province: defaultProv,
+    district: initialDistricts[0] || 'Quận Hoàn Kiếm',
+    ward: initialWards[0] || 'Phường Tràng Tiền',
     streetAddress: user?.address || '',
     note: '',
     greetingMessage: '' // Lời chúc mừng năm mới ghi vào thiệp tặng
   });
+
+  const handleProvinceSelect = (prov) => {
+    const districts = getDistrictsByProvince(prov);
+    const firstDist = districts[0] || '';
+    const wards = getWardsByDistrict(prov, firstDist);
+    setForm(prev => ({
+      ...prev,
+      province: prov,
+      district: firstDist,
+      ward: wards[0] || ''
+    }));
+  };
+
+  const handleDistrictSelect = (dist) => {
+    const wards = getWardsByDistrict(form.province, dist);
+    setForm(prev => ({
+      ...prev,
+      district: dist,
+      ward: wards[0] || ''
+    }));
+  };
 
   const [paymentMethod, setPaymentMethod] = useState('COD');
   const [needVatInvoice, setNeedVatInvoice] = useState(false);
@@ -150,7 +175,7 @@ const CheckoutPage = () => {
   // MÀN HÌNH ĐẶT HÀNG THÀNH CÔNG (ORDER SUCCESS)
   if (orderSuccess) {
     return (
-      <div className="store-container-inner py-16">
+      <div className="store-container-inner store-page-spacing">
         <div className="solix-card max-w-3xl mx-auto py-12 px-8 text-center" style={{ border: '2px solid #F3DCB7', boxShadow: '0 12px 40px rgba(115,19,40,0.08)' }}>
           <div style={{
             width: '88px',
@@ -241,7 +266,7 @@ const CheckoutPage = () => {
   }
 
   return (
-    <div className="store-container-inner py-8">
+    <div className="store-container-inner store-page-spacing">
       {/* Breadcrumb */}
       <div className="solix-breadcrumb">
         <Link to="/">Trang chủ</Link>
@@ -369,35 +394,39 @@ const CheckoutPage = () => {
                 <label className="solix-label">Tỉnh / Thành phố *</label>
                 <select
                   value={form.province}
-                  onChange={(e) => setForm({ ...form, province: e.target.value })}
+                  onChange={(e) => handleProvinceSelect(e.target.value)}
                   className="solix-select"
                 >
-                  {VIETNAM_PROVINCES.map((prov) => (
+                  {PROVINCE_NAMES.map((prov) => (
                     <option key={prov} value={prov}>{prov}</option>
                   ))}
                 </select>
               </div>
 
               <div className="solix-field-group">
-                <label className="solix-label">Quận / Huyện</label>
-                <input
-                  type="text"
-                  placeholder="VD: Quận Hoàn Kiếm / Quận 1"
+                <label className="solix-label">Quận / Huyện *</label>
+                <select
                   value={form.district}
-                  onChange={(e) => setForm({ ...form, district: e.target.value })}
-                  className="solix-input"
-                />
+                  onChange={(e) => handleDistrictSelect(e.target.value)}
+                  className="solix-select"
+                >
+                  {getDistrictsByProvince(form.province).map((dist) => (
+                    <option key={dist} value={dist}>{dist}</option>
+                  ))}
+                </select>
               </div>
 
               <div className="solix-field-group">
                 <label className="solix-label">Phường / Xã</label>
-                <input
-                  type="text"
-                  placeholder="VD: Phường Tràng Tiền"
+                <select
                   value={form.ward}
                   onChange={(e) => setForm({ ...form, ward: e.target.value })}
-                  className="solix-input"
-                />
+                  className="solix-select"
+                >
+                  {getWardsByDistrict(form.province, form.district).map((w) => (
+                    <option key={w} value={w}>{w}</option>
+                  ))}
+                </select>
               </div>
             </div>
 

@@ -74,6 +74,19 @@ module.exports = {
     if (data.address) user.address = data.address;
     if (data.avatar) user.avatar = data.avatar;
 
+    if (Array.isArray(data.addresses)) {
+      user.addresses = data.addresses;
+      const defaultAddr = data.addresses.find(a => a.isDefault) || data.addresses[0];
+      if (defaultAddr) {
+        user.address = [
+          defaultAddr.streetAddress,
+          defaultAddr.ward,
+          defaultAddr.district,
+          defaultAddr.province
+        ].filter(Boolean).join(', ');
+      }
+    }
+
     if (data.password && data.newPassword) {
       const isMatch = await bcrypt.compare(data.password, user.password);
       if (!isMatch) throw new Error('Mật khẩu cũ không chính xác.');
