@@ -1562,3 +1562,417 @@
     transform: scale(1);
   }
 }
+
+/* ==========================================================================
+   SOLIX GIFTS - LUXURY STYLING FOR CART, CHECKOUT & PROFILE
+   ========================================================================== */
+
+/* Breadcrumb Navigation */
+.solix-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #8C5963;
+  margin-bottom: 24px;
+}
+
+.solix-breadcrumb a {
+  color: #731328;
+  font-weight: 600;
+  transition: color 0.2s;
+}
+
+.solix-breadcrumb a:hover {
+  text-decoration: underline;
+}
+
+/* Stepper Bar */
+.solix-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-bottom: 32px;
+  padding: 16px 24px;
+  background: #FFFFFF;
+  border: 1px solid #F3DCB7;
+  border-radius: 18px;
+  box-shadow: 0 4px 16px rgba(115, 19, 40, 0.04);
+}
+
+.solix-step-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #A07881;
+}
+
+.solix-step-item.active {
+  color: #731328;
+}
+
+.solix-step-item.done {
+  color: #15803D;
+}
+
+.solix-step-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 800;
+  background: #F4E8D7;
+  color: #8C5963;
+}
+
+.solix-step-item.active .solix-step-num {
+  background: #731328;
+  color: #FDEFD6;
+  box-shadow: 0 3px 8px rgba(115, 19, 40, 0.25);
+}
+
+.solix-step-item.done .solix-step-num {
+  background: #DCFCE7;
+  color: #15803D;
+  border: 1px solid #86EFAC;
+}
+
+.solix-step-arrow {
+  color: #D5BCA0;
+  font-size: 14px;
+}
+
+/* Luxury Cards */
+.solix-card {
+  background: #FFFFFF;
+  border: 1px solid #F3DCB7;
+  border-radius: 20px;
+  padding: 24px;
+  box-shadow: 0 6px 24px rgba(115, 19, 40, 0.05);
+  transition: box-shadow 0.2s, border-color 0.2s;
+}
+
+.solix-card:hover {
+  box-shadow: 0 10px 32px rgba(115, 19, 40, 0.08);
+}
+
+/* Luxury Input Fields */
+.solix-field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+  text-align: left;
+}
+
+.solix-label {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #731328;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.solix-input,
+.solix-select,
+.solix-textarea {
+  width: 100%;
+  background: #FFFDF9;
+  border: 1.5px solid #E6D2B5;
+  border-radius: 12px;
+  padding: 11px 16px;
+  font-size: 13.5px;
+  color: #2A1016;
+  outline: none;
+  box-sizing: border-box;
+  font-family: inherit;
+  transition: all 0.2s ease;
+}
+
+.solix-input:focus,
+.solix-select:focus,
+.solix-textarea:focus {
+  border-color: #731328;
+  background: #FFFFFF;
+  box-shadow: 0 0 0 3px rgba(115, 19, 40, 0.12);
+}
+
+.solix-input::placeholder,
+.solix-textarea::placeholder {
+  color: #B5939A;
+  font-size: 13px;
+}
+
+.solix-input:disabled {
+  background: #F8F3EA;
+  color: #8C5963;
+  cursor: not-allowed;
+  border-color: #E2CFB4;
+}
+
+/* Buttons */
+.solix-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: linear-gradient(135deg, #731328 0%, #8C1A33 100%);
+  color: #FDEFD6;
+  border: 1px solid #A82440;
+  border-radius: 14px;
+  padding: 13px 26px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  box-shadow: 0 4px 14px rgba(115, 19, 40, 0.25);
+  transition: all 0.2s ease;
+}
+
+.solix-btn-primary:hover {
+  background: linear-gradient(135deg, #8C1A33 0%, #A3203E 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(115, 19, 40, 0.35);
+}
+
+.solix-btn-primary:active {
+  transform: translateY(0);
+}
+
+.solix-btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.solix-btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #FFFFFF;
+  color: #731328;
+  border: 1.5px solid #731328;
+  border-radius: 14px;
+  padding: 12px 24px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.solix-btn-outline:hover {
+  background: #FFF5E8;
+  border-color: #8C1A33;
+  color: #8C1A33;
+}
+
+.solix-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #FDEFD6;
+  color: #731328;
+  border: 1px solid #E9CFAC;
+  border-radius: 12px;
+  padding: 9px 18px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.2s;
+}
+
+.solix-btn-secondary:hover {
+  background: #FBE5C0;
+  border-color: #731328;
+}
+
+/* Quantity Stepper */
+.solix-qty-wrapper {
+  display: inline-flex;
+  align-items: center;
+  background: #FFF9ED;
+  border: 1px solid #E8D2B4;
+  border-radius: 12px;
+  padding: 3px;
+}
+
+.solix-qty-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  border: none;
+  background: transparent;
+  color: #731328;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.solix-qty-btn:hover {
+  background: #FDEFD6;
+  color: #8C1A33;
+}
+
+.solix-qty-value {
+  width: 38px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 800;
+  color: #2A1016;
+}
+
+/* Voucher / Promo Pills */
+.solix-promo-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  background: #FFF5E6;
+  border: 1px dashed #D59942;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #92540C;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.solix-promo-tag:hover {
+  background: #FED7AA;
+  border-color: #731328;
+  color: #731328;
+  transform: translateY(-1px);
+}
+
+/* Freeship Progress Bar */
+.solix-freeship-bar {
+  background: #FFF9ED;
+  border: 1px solid #F3DCB7;
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin-bottom: 20px;
+}
+
+.solix-progress-track {
+  width: 100%;
+  height: 8px;
+  background: #EFE0C9;
+  border-radius: 6px;
+  overflow: hidden;
+  margin-top: 8px;
+}
+
+.solix-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #D4AF37 0%, #731328 100%);
+  border-radius: 6px;
+  transition: width 0.3s ease;
+}
+
+/* Payment Method Card */
+.solix-payment-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px 20px;
+  background: #FFFDF9;
+  border: 1.5px solid #E8D2B4;
+  border-radius: 16px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.solix-payment-option:hover {
+  border-color: #B25D6F;
+  background: #FFFFFF;
+}
+
+.solix-payment-option.active {
+  background: #FFF7ED;
+  border-color: #731328;
+  box-shadow: 0 4px 16px rgba(115, 19, 40, 0.1);
+}
+
+.solix-payment-radio {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid #C7A581;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+.solix-payment-option.active .solix-payment-radio {
+  border-color: #731328;
+}
+
+.solix-payment-radio-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #731328;
+}
+
+/* Profile Tabs */
+.solix-profile-tabs {
+  display: flex;
+  gap: 8px;
+  border-bottom: 2px solid #F3DCB7;
+  padding-bottom: 0;
+  margin-bottom: 28px;
+  overflow-x: auto;
+}
+
+.solix-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px;
+  border: none;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 700;
+  color: #8C5963;
+  cursor: pointer;
+  position: relative;
+  transition: color 0.2s;
+  white-space: nowrap;
+}
+
+.solix-tab-btn:hover {
+  color: #731328;
+}
+
+.solix-tab-btn.active {
+  color: #731328;
+}
+
+.solix-tab-btn.active::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: #731328;
+  border-radius: 3px 3px 0 0;
+}
+
