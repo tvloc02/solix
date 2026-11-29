@@ -441,9 +441,6 @@ const StoreHeader = () => {
                 {/* Tiểu mục dropdown menu */}
                 {hasSubs && (
                   <div className="menu-subcategories-dropdown">
-                    <div className="px-3 py-1.5 text-[10.5px] font-bold text-slate-400 uppercase tracking-wider border-b border-slate-100 mb-1">
-                      Tiểu mục: {cat.name}
-                    </div>
                     {subItems.map((sub) => (
                       <Link
                         key={sub._id || sub.slug}
