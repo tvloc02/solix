@@ -5,6 +5,7 @@ import {
   Sparkles, CheckCircle2, SlidersHorizontal, Search, Truck, Wine
 } from 'lucide-react';
 import { productApi } from '../../api/product.api';
+import { reportApi } from '../../api/report.api';
 import { formatCurrency } from '../../utils/formatCurrency';
 import { useCart } from '../../hooks/useCart';
 import Loading from '../../components/common/Loading';
@@ -19,21 +20,37 @@ const HomePage = () => {
   const [loading, setLoading] = useState(true);
   const { addToCart } = useCart();
   const [addedItemName, setAddedItemName] = useState(null);
+  const [heroBanner, setHeroBanner] = useState({
+    badgeText: 'BỘ SƯU TẬP QUÀ BIẾU & QUÀ TẾT 2026',
+    headlinePart1: 'Tuyệt Tác Quà Biếu',
+    headlinePart2: 'Trao Trọn Thành Ý',
+    description: 'Đa dạng giỏ quà Tết cao cấp, hộp quà tất niên doanh nghiệp, rượu vang nhập khẩu và yến sào Khánh Hòa. Đóng gói hộp gấm sang trọng, xuất hóa đơn VAT và giao quà tận nơi đúng hẹn.',
+    promoCode1: 'Mã: TET2026 (Chiết khấu 10% doanh nghiệp)',
+    promoCode2: 'Mã: FREESHIP (Giao hàng toàn quốc)',
+    imageUrl: 'https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=800&q=80',
+    badgeTitle: 'Set Quà Tết Hoàng Gia',
+    badgePrice: '1.250.000 ₫',
+    fontFamily: 'plus-jakarta'
+  });
 
   useEffect(() => {
     const loadData = async () => {
       setLoading(true);
       try {
-        const [catRes, prodRes] = await Promise.all([
+        const [catRes, prodRes, settingsRes] = await Promise.all([
           productApi.getCategories(),
           productApi.getAll({
             limit: 50,
             category: activeCategory || undefined,
             sort: sortBy
-          })
+          }),
+          reportApi.getSettings().catch(() => null)
         ]);
         setCategories(catRes.data || []);
         setProducts(prodRes.data?.items || []);
+        if (settingsRes?.data?.heroBanner) {
+          setHeroBanner(prev => ({ ...prev, ...settingsRes.data.heroBanner }));
+        }
       } catch (err) {
         console.error('Error loading homepage:', err);
       } finally {
@@ -42,6 +59,16 @@ const HomePage = () => {
     };
     loadData();
   }, [activeCategory, sortBy]);
+
+  const fontClassMap = {
+    'plus-jakarta': 'font-plus-jakarta',
+    'playfair': 'font-playfair',
+    'cormorant': 'font-cormorant',
+    'vietnam-pro': 'font-vietnam-pro',
+    'montserrat': 'font-montserrat',
+    'outfit': 'font-outfit'
+  };
+  const activeFontClass = fontClassMap[heroBanner.fontFamily] || 'font-plus-jakarta';
 
   const handleQuickAdd = (product, e) => {
     e.preventDefault();
@@ -79,39 +106,51 @@ const HomePage = () => {
             <div className="banner-text-side">
               <div className="banner-badge-capsule">
                 <Sparkles className="w-4 h-4 text-[#731328]" />
-                <span>Bộ Sưu Tập Quà Tết & Tất Niên 2026</span>
+                <span>{heroBanner.badgeText || 'BỘ SƯU TẬP QUÀ BIẾU & QUÀ TẾT 2026'}</span>
               </div>
-              <h1 className="banner-main-heading">
-                Tuyệt Tác Quà Biếu <br />
-                <span className="heading-highlight">Trao Trọn Thành Ý</span>
+              <h1 className={`banner-main-heading ${activeFontClass}`}>
+                {heroBanner.headlinePart1 || 'Tuyệt Tác Quà Biếu'} <br />
+                <span className="heading-highlight">{heroBanner.headlinePart2 || 'Trao Trọn Thành Ý'}</span>
               </h1>
               <p className="banner-description">
-                Bộ sưu tập giỏ quà Tết sơn mài, hộp quà tất niên doanh nghiệp, rượu vang nhập khẩu và yến sào thượng hạng. Tinh tế, đẳng cấp, mang trọn vẹn lời chúc An Khang Thịnh Vượng.
+                {heroBanner.description || 'Đa dạng giỏ quà Tết cao cấp, hộp quà tất niên doanh nghiệp, rượu vang nhập khẩu và yến sào Khánh Hòa. Đóng gói hộp gấm sang trọng, xuất hóa đơn VAT và giao quà tận nơi đúng hẹn.'}
               </p>
 
               <div className="banner-promo-codes">
-                <div className="promo-tag-pill">
-                  <Tag className="w-4 h-4 text-[#731328]" />
-                  <span>Mã: <strong>TET2026</strong> (Giảm 10% đơn doanh nghiệp)</span>
-                </div>
-                <div className="promo-tag-pill">
-                  <Truck className="w-4 h-4 text-[#731328]" />
-                  <span>Mã: <strong>FREESHIP</strong> (Giao tận nơi toàn quốc)</span>
-                </div>
+                {heroBanner.promoCode1 && (
+                  <div className="promo-tag-pill">
+                    <Tag className="w-4 h-4 text-[#731328]" />
+                    <span>{heroBanner.promoCode1}</span>
+                  </div>
+                )}
+                {heroBanner.promoCode2 && (
+                  <div className="promo-tag-pill">
+                    <Truck className="w-4 h-4 text-[#731328]" />
+                    <span>{heroBanner.promoCode2}</span>
+                  </div>
+                )}
               </div>
             </div>
 
-            {/* Banner Right Image Showcase */}
+            {/* Banner Right Image Showcase - NO WHITE BORDER */}
             <div className="banner-visual-side">
-              <div className="hero-food-card-feature">
+              <div className="hero-food-card-feature" style={{
+                borderRadius: '24px',
+                overflow: 'hidden',
+                border: '1px solid rgba(115, 19, 40, 0.15)',
+                boxShadow: '0 20px 45px -10px rgba(115, 19, 40, 0.28)',
+                position: 'relative',
+                background: 'transparent'
+              }}>
                 <img
-                  src="https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=800&q=80"
-                  alt="Giỏ quà tết thượng hạng"
+                  src={heroBanner.imageUrl || 'https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=800&q=80'}
+                  alt={heroBanner.badgeTitle || 'Giỏ quà tết thượng hạng'}
                   className="hero-feature-img"
+                  style={{ width: '100%', height: '360px', objectFit: 'cover', display: 'block' }}
                 />
                 <div className="hero-feature-badge">
-                  <span className="badge-title">Set Quà Tết Hoàng Gia</span>
-                  <span className="badge-price">1.250.000 ₫</span>
+                  <span className="badge-title">{heroBanner.badgeTitle || 'Set Quà Tết Hoàng Gia'}</span>
+                  <span className="badge-price">{heroBanner.badgePrice || '1.250.000 ₫'}</span>
                 </div>
               </div>
             </div>

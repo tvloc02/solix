@@ -48,6 +48,19 @@ const DEFAULT_MENU_INFO = [
   }
 ];
 
+const DEFAULT_HERO_BANNER = {
+  badgeText: 'BỘ SƯU TẬP QUÀ BIẾU & QUÀ TẾT 2026',
+  headlinePart1: 'Tuyệt Tác Quà Biếu',
+  headlinePart2: 'Trao Trọn Thành Ý',
+  description: 'Đa dạng giỏ quà Tết cao cấp, hộp quà tất niên doanh nghiệp, rượu vang nhập khẩu và yến sào Khánh Hòa. Đóng gói hộp gấm sang trọng, xuất hóa đơn VAT và giao quà tận nơi đúng hẹn.',
+  promoCode1: 'Mã: TET2026 (Chiết khấu 10% doanh nghiệp)',
+  promoCode2: 'Mã: FREESHIP (Giao hàng toàn quốc)',
+  imageUrl: 'https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=800&q=80',
+  badgeTitle: 'Set Quà Tết Hoàng Gia',
+  badgePrice: '1.250.000 ₫',
+  fontFamily: 'plus-jakarta'
+};
+
 const DEFAULT_FOOTER_INFO = {
   brandSummary: 'Thương hiệu quà tặng thượng hạng chuyên cung cấp giỏ quà Tết cao cấp, hộp quà tất niên doanh nghiệp, rượu vang nhập khẩu và set quà phong thủy mang lời chúc thịnh vượng.',
   businessLicense: 'GPKD số: 0109888999 do Sở Kế hoạch & Đầu tư TP.HCM cấp ngày 15/01/2020',
@@ -77,11 +90,16 @@ module.exports = {
     let settings = await StoreSetting.findOne();
     if (!settings) {
       settings = await StoreSetting.create({
+        heroBanner: DEFAULT_HERO_BANNER,
         menuInfoItems: DEFAULT_MENU_INFO,
         footerInfo: DEFAULT_FOOTER_INFO
       });
     } else {
       let needsSave = false;
+      if (!settings.heroBanner || !settings.heroBanner.headlinePart1) {
+        settings.heroBanner = { ...DEFAULT_HERO_BANNER, ...(settings.heroBanner || {}) };
+        needsSave = true;
+      }
       if (!settings.menuInfoItems || settings.menuInfoItems.length === 0) {
         settings.menuInfoItems = DEFAULT_MENU_INFO;
         needsSave = true;

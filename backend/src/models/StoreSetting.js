@@ -16,6 +16,25 @@ const storeSettingSchema = new mongoose.Schema({
     primaryColor: { type: String, default: '#731328' },
     accentColor: { type: String, default: '#8C1A33' }
   },
+  // 0. Cấu hình Banner Trang Chủ & Kiểu Chữ Phông Chữ
+  heroBanner: {
+    badgeText: { type: String, default: 'BỘ SƯU TẬP QUÀ BIẾU & QUÀ TẾT 2026' },
+    headlinePart1: { type: String, default: 'Tuyệt Tác Quà Biếu' },
+    headlinePart2: { type: String, default: 'Trao Trọn Thành Ý' },
+    description: {
+      type: String,
+      default: 'Đa dạng giỏ quà Tết cao cấp, hộp quà tất niên doanh nghiệp, rượu vang nhập khẩu và yến sào Khánh Hòa. Đóng gói hộp gấm sang trọng, xuất hóa đơn VAT và giao quà tận nơi đúng hẹn.'
+    },
+    promoCode1: { type: String, default: 'Mã: TET2026 (Chiết khấu 10% doanh nghiệp)' },
+    promoCode2: { type: String, default: 'Mã: FREESHIP (Giao hàng toàn quốc)' },
+    imageUrl: {
+      type: String,
+      default: 'https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=800&q=80'
+    },
+    badgeTitle: { type: String, default: 'Set Quà Tết Hoàng Gia' },
+    badgePrice: { type: String, default: '1.250.000 ₫' },
+    fontFamily: { type: String, default: 'plus-jakarta' }
+  },
   // 1. Cấu hình các mục thông tin trên Thanh Menu (Menu Header)
   menuInfoItems: [
     {
