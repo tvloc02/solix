@@ -433,12 +433,6 @@ const StoreHeader = () => {
           >
             Trang chủ
           </Link>
-          <Link
-            to="/products"
-            className={`nav-menu-link ${location.pathname === '/products' && !location.search ? 'active' : ''}`}
-          >
-            Tất cả quà tặng
-          </Link>
 
           {/* Các mục danh mục chính & tiểu mục con động */}
           {categories.map((cat) => {
