@@ -13,6 +13,7 @@ import PurchaseOrderManagement from '../pages/manager/PurchaseOrderManagement';
 import CouponManagement from '../pages/manager/CouponManagement';
 import CustomerManagement from '../pages/manager/CustomerManagement';
 import RevenueReports from '../pages/manager/RevenueReports';
+import InformationManagement from '../pages/admin/InformationManagement';
 
 const ManagerRoutes = (
   <Route path="manager" element={<ManagerLayout />}>
@@ -21,6 +22,7 @@ const ManagerRoutes = (
     <Route path="products" element={<ProductManagement />} />
     <Route path="categories" element={<CategoryManagement />} />
     <Route path="categories/icons" element={<CategoryIconConfig />} />
+    <Route path="information" element={<InformationManagement />} />
     <Route path="coupons" element={<CouponManagement />} />
     <Route path="inventory" element={<InventoryManagement />} />
     <Route path="suppliers" element={<SupplierManagement />} />

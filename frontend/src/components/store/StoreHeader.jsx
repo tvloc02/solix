@@ -3,11 +3,12 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import {
   Search, ShoppingBag, Phone, User, LogOut,
   Gift, Package, Wine, Award, Sparkles, Crown, Building2, ChevronDown,
-  LayoutDashboard, Shield
+  LayoutDashboard, Shield, Info, FileText
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { useCart } from '../../hooks/useCart';
 import { productApi } from '../../api/product.api';
+import { reportApi } from '../../api/report.api';
 
 const iconMap = {
   Gift,
@@ -39,8 +40,27 @@ const StoreHeader = () => {
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const userMenuRef = useRef(null);
 
+  // Thông tin cấu hình thanh Menu
+  const [infoItems, setInfoItems] = useState([]);
+  const [selectedInfo, setSelectedInfo] = useState(null);
+  const [isInfoModalOpen, setIsInfoModalOpen] = useState(false);
+
   const isStaffOrAdmin = user && ['admin', 'manager', 'staff'].includes(user.role);
   const adminUrl = user?.role === 'admin' ? '/admin' : user?.role === 'manager' ? '/manager' : '/staff';
+
+  useEffect(() => {
+    // Tải cấu hình các mục thông tin trên Menu
+    reportApi.getSettings()
+      .then(res => {
+        if (res.data?.menuInfoItems) {
+          const active = res.data.menuInfoItems
+            .filter(item => item.isActive !== false)
+            .sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
+          setInfoItems(active);
+        }
+      })
+      .catch(console.error);
+  }, []);
 
   useEffect(() => {
     const handleClickOutside = (e) => {
@@ -457,14 +477,139 @@ const StoreHeader = () => {
             );
           })}
 
-          <Link
-            to="/orders/history"
-            className={`nav-menu-link ${location.pathname.startsWith('/orders') ? 'active' : ''}`}
-          >
-            Đơn của tôi
-          </Link>
+          {/* Mục "Thông tin" thay thế cho "Đơn của tôi" theo yêu cầu */}
+          <div className="menu-item-dropdown-wrapper">
+            <button
+              type="button"
+              className="nav-menu-link inline-flex items-center gap-1.5"
+              style={{ background: 'none', border: 'none', cursor: 'pointer', font: 'inherit' }}
+            >
+              <Info className="w-4 h-4" />
+              <span>Thông tin</span>
+              <ChevronDown className="w-3 h-3 opacity-60" />
+            </button>
+
+            {/* Tiểu mục dropdown menu thông tin cấu hình */}
+            <div className="menu-subcategories-dropdown" style={{ minWidth: '320px', right: 0, left: 'auto' }}>
+              {(infoItems.length > 0 ? infoItems : [
+                {
+                  title: 'Về Chúng Tôi (Giới Thiệu Solix Gifts)',
+                  summary: 'Hành trình kiến tạo giá trị quà biếu thượng hạng',
+                  content: 'Solix Gifts là thương hiệu quà tặng cao cấp chuyên cung cấp giỏ quà Tết, hộp quà tất niên sơn mài và set quà phong thủy tinh tế. Chúng tôi cam kết 100% nguyên liệu thượng hạng, thiết kế trang nhã và dịch vụ giao hàng chu đáo.',
+                  badge: 'Giới thiệu'
+                },
+                {
+                  title: 'Chính Sách Giao Hàng & Bảo Đảm',
+                  summary: 'Giao hỏa tốc 2 giờ, cam kết nguyên vẹn 100%',
+                  content: 'Solix Gifts hỗ trợ giao hàng hỏa tốc trong 2 giờ tại Hà Nội & TP.HCM, và 1-3 ngày toàn quốc. Mọi set quà đều được đóng thùng xốp chống sốc, bọc màng bảo vệ và cam kết đổi mới ngay nếu có bất kỳ hư hại nào.',
+                  badge: 'Hỏa tốc 2H'
+                },
+                {
+                  title: 'Quà Tặng Doanh Nghiệp & Chiết Khấu VAT',
+                  summary: 'Chiết khấu hấp dẫn lên tới 25%, xuất hóa đơn VAT trong ngày',
+                  content: 'Dành riêng cho các cơ quan, doanh nghiệp đặt quà số lượng lớn cho đối tác và nhân viên. Chiết khấu bậc thang từ 10% đến 25%, hỗ trợ in logo doanh nghiệp mạ kim và xuất hóa đơn VAT hợp lệ trong ngày.',
+                  badge: 'Chiết khấu 25%'
+                },
+                {
+                  title: 'Cam Kết Chất Lượng 100% Nhập Khẩu',
+                  summary: 'Rượu vang, yến sào và hạt dinh dưỡng nguồn gốc minh bạch',
+                  content: 'Mọi sản phẩm của Solix Gifts đều có giấy tờ chứng nhận an toàn thực phẩm, tem chống hàng giả và nguồn gốc xuất xứ rõ ràng. Rượu vang nhập khẩu chính ngạch từ các lâu đài danh tiếng thế giới.',
+                  badge: '100% Chính hãng'
+                },
+                {
+                  title: 'Liên Hệ & Hotline Tư Vấn 24/7',
+                  summary: 'Tư vấn set quà theo ngân sách và yêu cầu riêng',
+                  content: 'Đội ngũ tư vấn viên của Solix Gifts luôn túc trực hỗ trợ khách hàng thiết kế giỏ quà riêng theo ngân sách. Hotline tư vấn: 1900 888 999. Showroom: 123 Đại Lộ Khởi Nghiệp, Quận 1, TP. Hồ Chí Minh.',
+                  badge: 'Hotline 24/7'
+                }
+              ]).map((item, idx) => (
+                <div
+                  key={idx}
+                  onClick={() => {
+                    setSelectedInfo(item);
+                    setIsInfoModalOpen(true);
+                  }}
+                  className="menu-sub-link cursor-pointer"
+                  style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', padding: '10px 14px' }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#731328] shrink-0"></span>
+                    <span style={{ fontWeight: 600 }}>{item.title}</span>
+                  </div>
+                  {item.badge && (
+                    <span style={{ fontSize: '10px', background: '#FDEFD6', color: '#731328', fontWeight: 800, padding: '2px 6px', borderRadius: '4px', border: '1px solid #E8D2B4', whiteSpace: 'nowrap' }}>
+                      {item.badge}
+                    </span>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       </nav>
+
+      {/* Modal hiển thị chi tiết bài viết Thông Tin */}
+      {isInfoModalOpen && selectedInfo && (
+        <div className="solix-modal-backdrop" onClick={() => setIsInfoModalOpen(false)}>
+          <div className="solix-modal-dialog" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '640px' }}>
+            <div className="solix-modal-header">
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                <div style={{ width: '38px', height: '38px', borderRadius: '12px', background: '#FDEFD6', color: '#731328', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <Info size={20} />
+                </div>
+                <div>
+                  <h3 style={{ fontSize: '16px', fontWeight: 800, color: '#731328', margin: 0 }}>
+                    {selectedInfo.title}
+                  </h3>
+                  {selectedInfo.badge && (
+                    <span style={{ fontSize: '11px', color: '#D97706', fontWeight: 700 }}>
+                      Huy hiệu: {selectedInfo.badge}
+                    </span>
+                  )}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsInfoModalOpen(false)}
+                style={{ background: 'none', border: 'none', fontSize: '20px', color: '#8C5963', cursor: 'pointer' }}
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="solix-modal-body">
+              {selectedInfo.summary && (
+                <div style={{
+                  padding: '12px 16px',
+                  borderRadius: '12px',
+                  background: '#FFF9ED',
+                  border: '1px solid #F3DCB7',
+                  color: '#731328',
+                  fontSize: '13px',
+                  fontWeight: 700,
+                  marginBottom: '16px'
+                }}>
+                  {selectedInfo.summary}
+                </div>
+              )}
+              <div style={{ fontSize: '14px', color: '#4A2028', lineHeight: 1.7, whiteSpace: 'pre-line' }}>
+                {selectedInfo.content || 'Nội dung chi tiết đang được cập nhật.'}
+              </div>
+            </div>
+
+            <div className="solix-modal-footer">
+              <button
+                type="button"
+                onClick={() => setIsInfoModalOpen(false)}
+                className="solix-btn-primary"
+                style={{ padding: '9px 24px', fontSize: '13px' }}
+              >
+                Đóng
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </header>
   );
 };

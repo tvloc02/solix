@@ -15,6 +15,7 @@ import ProductManagement from '../pages/manager/ProductManagement';
 import OrderManagement from '../pages/manager/OrderManagement';
 import StaffManagement from '../pages/manager/StaffManagement';
 import CustomerManagement from '../pages/manager/CustomerManagement';
+import InformationManagement from '../pages/admin/InformationManagement';
 
 const AdminRoutes = (
   <Route path="admin" element={<AdminLayout />}>
@@ -23,6 +24,7 @@ const AdminRoutes = (
     <Route path="categories/icons" element={<CategoryIconConfig />} />
     <Route path="products" element={<ProductManagement />} />
     <Route path="orders" element={<OrderManagement />} />
+    <Route path="information" element={<InformationManagement />} />
     <Route path="accounts" element={<AccountManagement />} />
     <Route path="customers" element={<CustomerManagement />} />
     <Route path="staff" element={<StaffManagement />} />

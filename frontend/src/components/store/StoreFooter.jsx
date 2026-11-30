@@ -1,8 +1,52 @@
-import React from 'react';
-import { Gift, Phone, MapPin, Mail, Clock, ShieldCheck, Truck, Award, FileText } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Gift, Phone, MapPin, Mail, Clock, ShieldCheck, Truck, Award, FileText, ChevronRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { reportApi } from '../../api/report.api';
 
 const StoreFooter = () => {
+  const [footerInfo, setFooterInfo] = useState({
+    brandSummary: 'Thương hiệu quà tặng thượng hạng chuyên cung cấp giỏ quà Tết cao cấp, hộp quà tất niên doanh nghiệp, rượu vang nhập khẩu và set quà phong thủy mang lời chúc thịnh vượng.',
+    businessLicense: 'GPKD số: 0109888999 do Sở Kế hoạch & Đầu tư TP.HCM cấp ngày 15/01/2020',
+    copyrightText: '© 2026 SOLIX GIFTS. Tuyệt Tác Quà Biếu Trao Trọn Thành Ý. Bảo lưu mọi quyền.',
+    contactColumns: {
+      hotline: '1900 888 999',
+      email: 'quatang@solixgifts.vn',
+      address: '123 Đại Lộ Khởi Nghiệp, Quận 1, TP. Hồ Chí Minh',
+      workHours: 'Phục vụ đặt quà: 08:00 - 23:00 hàng ngày'
+    },
+    policyLinks: [
+      { title: 'Chính sách đổi trả quà tặng trong 48 giờ', url: '/orders/history', isActive: true },
+      { title: 'Chính sách bảo mật thông tin khách hàng', url: '/orders/history', isActive: true },
+      { title: 'Quy chế giao hàng & kiểm tra hàng tận nơi', url: '/orders/history', isActive: true },
+      { title: 'Hợp đồng & chiết khấu đại lý doanh nghiệp', url: '/login', isActive: true }
+    ],
+    supportLinks: [
+      { title: 'Hướng dẫn thanh toán chuyển khoản VietQR Pro', url: '/cart', isActive: true },
+      { title: 'Theo dõi tình trạng đơn quà & vận chuyển', url: '/orders/history', isActive: true },
+      { title: 'Yêu cầu xuất hóa đơn điện tử VAT', url: '/login', isActive: true },
+      { title: 'Hỗ trợ tư vấn set quà theo ngân sách', url: '/products', isActive: true }
+    ]
+  });
+
+  useEffect(() => {
+    reportApi.getSettings()
+      .then(res => {
+        if (res.data?.footerInfo) {
+          setFooterInfo(prev => ({
+            ...prev,
+            ...res.data.footerInfo,
+            contactColumns: {
+              ...prev.contactColumns,
+              ...(res.data.footerInfo.contactColumns || {})
+            }
+          }));
+        }
+      })
+      .catch(console.error);
+  }, []);
+
+  const contact = footerInfo.contactColumns || {};
+
   return (
     <footer className="solix-site-footer">
       {/* Top Value Propositions Bar */}
@@ -43,7 +87,7 @@ const StoreFooter = () => {
               <Phone className="w-5 h-5 text-[#731328]" />
             </div>
             <div>
-              <h4 className="prop-title">Hotline 1900 888 999</h4>
+              <h4 className="prop-title">Hotline {contact.hotline || '1900 888 999'}</h4>
               <p className="prop-desc">Tư vấn set quà theo ngân sách 08:00 - 23:00</p>
             </div>
           </div>
@@ -62,11 +106,11 @@ const StoreFooter = () => {
               <span className="footer-brand-name">SOLIX GIFTS</span>
             </div>
             <p className="footer-brand-summary">
-              Thương hiệu quà tặng thượng hạng chuyên cung cấp giỏ quà Tết cao cấp, hộp quà tất niên doanh nghiệp, rượu vang nhập khẩu và set quà phong thủy mang lời chúc thịnh vượng.
+              {footerInfo.brandSummary || 'Thương hiệu quà tặng thượng hạng chuyên cung cấp giỏ quà Tết cao cấp, hộp quà tất niên doanh nghiệp, rượu vang nhập khẩu và set quà phong thủy mang lời chúc thịnh vượng.'}
             </p>
             <div className="footer-contact-item">
               <Clock className="w-4 h-4 text-[#FDEFD6] shrink-0" />
-              <span>Phục vụ đặt quà: 08:00 - 23:00 hàng ngày</span>
+              <span>{contact.workHours || 'Phục vụ đặt quà: 08:00 - 23:00 hàng ngày'}</span>
             </div>
           </div>
 
@@ -76,20 +120,20 @@ const StoreFooter = () => {
             <ul className="footer-links-list">
               <li className="footer-contact-row">
                 <Phone className="w-4 h-4 text-[#FDEFD6] shrink-0" />
-                <span>Hotline tư vấn quà: <strong>1900 888 999</strong></span>
+                <span>Hotline tư vấn quà: <strong>{contact.hotline || '1900 888 999'}</strong></span>
               </li>
               <li className="footer-contact-row">
                 <Mail className="w-4 h-4 text-[#FDEFD6] shrink-0" />
-                <span>quatang@solixgifts.vn</span>
+                <span>{contact.email || 'quatang@solixgifts.vn'}</span>
               </li>
               <li className="footer-contact-row">
                 <MapPin className="w-4 h-4 text-[#FDEFD6] shrink-0 mt-0.5" />
-                <span>123 Đại Lộ Khởi Nghiệp, Quận 1, TP. Hồ Chí Minh</span>
+                <span>{contact.address || '123 Đại Lộ Khởi Nghiệp, Quận 1, TP. Hồ Chí Minh'}</span>
               </li>
             </ul>
           </div>
 
-          {/* Column 3: Danh mục quà nổi bật (KHÔNG DÙNG EMOJI) */}
+          {/* Column 3: Danh mục quà nổi bật */}
           <div>
             <h4 className="footer-heading">Bộ Sưu Tập Nổi Bật</h4>
             <ul className="footer-links-list">
@@ -101,15 +145,25 @@ const StoreFooter = () => {
             </ul>
           </div>
 
-          {/* Column 4: Hỗ trợ & Khuyến mãi */}
+          {/* Column 4: Hỗ trợ & Khuyến mãi & Chính sách từ Cấu hình Admin */}
           <div>
-            <h4 className="footer-heading">Chính Sách & Ưu Đãi</h4>
+            <h4 className="footer-heading">Chính Sách & Hỗ Trợ</h4>
             <ul className="footer-links-list">
               <li><span className="footer-promo-pill">Mã TET2026: Giảm 10% doanh nghiệp</span></li>
-              <li><span className="footer-promo-pill">Mã FREESHIP: Đơn từ 1.000.000đ</span></li>
-              <li><Link to="/orders/history" className="footer-nav-item">Theo dõi tình trạng đơn quà</Link></li>
-              <li><Link to="/login" className="footer-nav-item">Hợp đồng & chiết khấu đại lý</Link></li>
-              <li><span className="text-xs text-[#FDEFD6]/80">Thanh toán khi nhận hàng (COD) hoặc Chuyển khoản</span></li>
+              {(footerInfo.policyLinks || []).filter(l => l.isActive !== false).map((p, idx) => (
+                <li key={idx}>
+                  <Link to={p.url || '#'} className="footer-nav-item">
+                    {p.title}
+                  </Link>
+                </li>
+              ))}
+              {(footerInfo.supportLinks || []).filter(l => l.isActive !== false).slice(0, 2).map((s, idx) => (
+                <li key={`s-${idx}`}>
+                  <Link to={s.url || '#'} className="footer-nav-item">
+                    {s.title}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
         </div>
@@ -118,9 +172,9 @@ const StoreFooter = () => {
       {/* Copyright Bar */}
       <div className="footer-copyright-bar">
         <div className="store-container-inner copyright-layout">
-          <span>© 2026 <strong>SOLIX GIFTS</strong>. Tuyệt Tác Quà Biếu & Hộp Quà Tết Doanh Nghiệp. Bảo lưu mọi quyền.</span>
+          <span>{footerInfo.copyrightText || '© 2026 SOLIX GIFTS. Tuyệt Tác Quà Biếu & Hộp Quà Tết Doanh Nghiệp. Bảo lưu mọi quyền.'}</span>
           <div className="copyright-tags">
-            <span>Tone màu: #FDEFD6 (Vàng Kem Sang Trọng) & #731328 (Đỏ Bordeaux Hoàng Gia)</span>
+            <span>{footerInfo.businessLicense || 'GPKD: 0109888999 do Sở Kế hoạch & Đầu tư cấp ngày 15/01/2020.'}</span>
           </div>
         </div>
       </div>

@@ -1,14 +1,15 @@
 import React from 'react';
-import { NavLink } from 'react-router-dom';
+import { NavLink, useLocation } from 'react-router-dom';
 import {
   LayoutDashboard, Users, Shield, Sliders, FileText, Activity,
   Package, FolderTree, ShoppingCart, Boxes, Truck, Receipt, Tag,
-  HeadphonesIcon, Sparkles, ChefHat, Bike, UserCheck, UserCog
+  HeadphonesIcon, Sparkles, ChefHat, Bike, UserCheck, UserCog, Layout
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 
 const ManagementSidebar = () => {
   const { user } = useAuth();
+  const location = useLocation();
   const role = user?.role || 'staff';
 
   const adminMenu = [
@@ -24,7 +25,9 @@ const ManagementSidebar = () => {
       items: [
         { to: '/admin/categories', label: 'Danh mục', icon: FolderTree },
         { to: '/admin/products', label: 'Quà tặng & Sản phẩm', icon: Package },
-        { to: '/admin/orders', label: 'Quản lý Đơn hàng', icon: ShoppingCart }
+        { to: '/admin/orders', label: 'Quản lý Đơn hàng', icon: ShoppingCart },
+        { to: '/admin/information?tab=menu', label: 'Thông tin trên Menu', icon: FileText },
+        { to: '/admin/information?tab=footer', label: 'Thông tin trong Footer', icon: Layout }
       ]
     },
     {
@@ -53,6 +56,8 @@ const ManagementSidebar = () => {
         { to: '/manager/categories', label: 'Danh mục', icon: FolderTree },
         { to: '/manager/products', label: 'Quà tặng & Sản phẩm', icon: Package },
         { to: '/manager/orders', label: 'Quản lý Đơn hàng', icon: ShoppingCart },
+        { to: '/manager/information?tab=menu', label: 'Thông tin trên Menu', icon: FileText },
+        { to: '/manager/information?tab=footer', label: 'Thông tin trong Footer', icon: Layout },
         { to: '/manager/coupons', label: 'Mã giảm giá', icon: Tag }
       ]
     },
@@ -116,7 +121,14 @@ const ManagementSidebar = () => {
                     key={item.to}
                     to={item.to}
                     end={item.end}
-                    className={({ isActive }) => `mgmt-nav-item ${isActive ? 'active' : ''}`}
+                    className={({ isActive }) => {
+                      if (item.to.includes('?')) {
+                        const [path, query] = item.to.split('?');
+                        const isMatch = location.pathname === path && location.search.includes(query);
+                        return `mgmt-nav-item ${isMatch ? 'active' : ''}`;
+                      }
+                      return `mgmt-nav-item ${isActive ? 'active' : ''}`;
+                    }}
                   >
                     <Icon className="w-4 h-4 shrink-0" />
                     <span>{item.label}</span>
