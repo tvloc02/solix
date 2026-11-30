@@ -582,7 +582,7 @@ const InformationManagement = () => {
                     style={{
                       display: 'flex',
                       alignItems: 'center',
-                      justifyContent: 'space-between',
+                      gap: '8px',
                       padding: '8px 12px',
                       borderRadius: '8px',
                       background: 'rgba(255, 255, 255, 0.08)',
@@ -590,15 +590,8 @@ const InformationManagement = () => {
                       fontSize: '12px'
                     }}
                   >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#FDEFD6' }}></span>
-                      <span style={{ fontWeight: 700 }}>{item.title}</span>
-                    </div>
-                    {item.badge && (
-                      <span style={{ fontSize: '10px', background: '#FDEFD6', color: '#731328', fontWeight: 800, padding: '1px 6px', borderRadius: '4px' }}>
-                        {item.badge}
-                      </span>
-                    )}
+                    <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#FDEFD6' }}></span>
+                    <span style={{ fontWeight: 700 }}>{item.title}</span>
                   </div>
                 ))}
               </div>

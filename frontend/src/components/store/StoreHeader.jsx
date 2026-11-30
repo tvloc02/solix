@@ -524,17 +524,10 @@ const StoreHeader = () => {
                     setIsInfoModalOpen(true);
                   }}
                   className="menu-sub-link cursor-pointer"
-                  style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', padding: '10px 14px' }}
+                  style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 14px' }}
                 >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#731328] shrink-0"></span>
-                    <span style={{ fontWeight: 600 }}>{item.title}</span>
-                  </div>
-                  {item.badge && (
-                    <span style={{ fontSize: '10px', background: '#FDEFD6', color: '#731328', fontWeight: 800, padding: '2px 6px', borderRadius: '4px', border: '1px solid #E8D2B4', whiteSpace: 'nowrap' }}>
-                      {item.badge}
-                    </span>
-                  )}
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#731328] shrink-0"></span>
+                  <span style={{ fontWeight: 600 }}>{item.title}</span>
                 </div>
               ))}
             </div>
@@ -555,11 +548,6 @@ const StoreHeader = () => {
                   <h3 style={{ fontSize: '16px', fontWeight: 800, color: '#731328', margin: 0 }}>
                     {selectedInfo.title}
                   </h3>
-                  {selectedInfo.badge && (
-                    <span style={{ fontSize: '11px', color: '#D97706', fontWeight: 700 }}>
-                      Huy hiệu: {selectedInfo.badge}
-                    </span>
-                  )}
                 </div>
               </div>
               <button
